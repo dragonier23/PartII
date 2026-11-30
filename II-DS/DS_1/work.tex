@@ -1,0 +1,968 @@
+% Include the per-supervision info file.
+\input{./infofile.tex}
+
+\documentclass[10pt,\jkfside,a4paper]{article}
+
+% Pull in the template, configured as above.
+\input{../template/template.tex}
+
+% If you have any additional \usepackage commands, or other
+% macros or directives, put them here.  Remember not to edit
+% files in the template directory because any changes will
+% be overwritten when template updates are issued.
+\usepackage[breakable]{tcolorbox}
+
+\newcommand{\answer}[1]{
+    \begin{tcolorbox}[colframe=black, colback=white, sharp corners, boxrule=0.2mm, breakable]
+        #1
+    \end{tcolorbox}
+}
+
+% Marks, right-aligned
+\newcommand{\qmarks}[1]{\hfill\mbox{[#1]}}
+
+\newcommand{\fix}{\mathit{fix}}
+\newcommand{\Idl}{\mathit{Idl}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\cur}{\mathrm{cur}}
+\newcommand{\smashfn}{\mathrm{smash}}
+
+\begin{document}
+
+% Your work here.
+% See example_sv/example.tex for LaTeX examples.
+
+\begin{examquestion}{2011}{7}{5}
+\begin{enumerate}
+    \item
+    Let $\Omega$ be the domain
+    \[
+        0 \sqsubseteq 1 \sqsubseteq \cdots \sqsubseteq n \sqsubseteq \cdots \sqsubseteq \omega
+        \qquad (n \in \mathbb{N})
+    \]
+    (That is, $\Omega = (\mathbb{N} \cup \{\omega\}, \sqsubseteq)$ with $x \sqsubseteq y$ in $\Omega$ iff $x \leq y$ in $\mathbb{N}$ or $y = \omega$.)
+
+    Indicate whether the following statements are true or false. Provide an argument for each answer.
+
+    \begin{enumerate}
+        \item
+        Every monotone function from $\Omega$ to $\Omega$ is continuous. \qmarks{5 marks}
+
+        \answer{
+            False. We note that if we define f to be 
+            
+            \[
+                f(x) = \begin{cases}
+                    \omega, & x = \omega \\ 
+                    0, & \text{otherwise}
+                \end{cases}
+            \]
+
+            Then
+
+            \begin{align*}
+                f\Big(\bigsqcup_n d_n\Big) &= f(\omega) = \omega \\
+                \bigsqcup_n f(d_n) &= \bigsqcup \{0\} = 0
+            \end{align*}
+
+            for some finite chain not terminating with $\omega$. 
+        }
+
+        \item
+        Every monotone function from $\Omega$ to $\Omega$ has a least pre-fixed point. \qmarks{5 marks}
+
+        \answer{
+            True. We note that $\omega$ is always a pre-fixed point. Moreover, given how $\sqsubseteq$ is defined, all pre-fixed points are comparable, so we are able to always find a least such point.
+        }
+    \end{enumerate}
+
+    \item
+    Let $D$ and $E$ be domains, and let $f : D \to D$ and $g : E \to E$ be continuous functions.
+
+    \begin{enumerate}
+        \item
+        Define $f \times g : D \times E \to D \times E$ to be the continuous function given by
+        $(f \times g)(d, e) = (f(d), g(e))$, and let $\pi_1 : D \times E \to D$ and $\pi_2 : D \times E \to E$
+        respectively denote the first and second projection functions.
+
+        Show that $\fix(f \times g) \sqsubseteq (\fix(f), \fix(g))$, and that $\fix(f) \sqsubseteq \pi_1(\fix(f \times g))$
+        and $\fix(g) \sqsubseteq \pi_2(\fix(f \times g))$. \qmarks{5 marks}
+
+        \answer{
+            Suppose $\fix(f \times g)$ exists. Then for $(\fix(f), \fix(g))$,
+            \begin{align*}
+                (f \times g)(\fix(f), \fix(g)) &= (f(\fix(f)), g(\fix(g))) \\
+                &\sqsubseteq (\fix(f), \fix(g))
+            \end{align*}
+            so by least pre-fixed point, $\fix(f \times g) \sqsubseteq (\fix(f), \fix(g))$.
+
+            For $\fix(f) \sqsubseteq \pi_1(\fix(f \times g))$:
+            \begin{align*}
+                f(\pi_1(\fix(f \times g))) &= \pi_1((f \times g)(\fix(f \times g))) \\
+                &\sqsubseteq \pi_1(\fix(f \times g))
+            \end{align*}
+
+            Similarly then, by the definition of the least prefix point, $\fix(f) \sqsubseteq \pi_1(\fix(f \times g))$. The proof for $\fix(g)$ is analogous. 
+        }
+
+        \item
+        It follows from part (i) that $\fix(f \times g) = (\fix(f), \fix(g))$. Use this
+        and Scott's Fixed Point Induction Principle to show that, for all strict
+        continuous functions $h : D \to E$,
+        \[
+            h \circ f = g \circ h \implies h(\fix(f)) = \fix(g)
+        \]
+        \qmarks{5 marks}
+
+        \answer{
+            Assume $h \circ f = g \circ h$.
+
+            RTP: $h(\fix(f)) \sqsubseteq \fix(g)$.
+
+            Let $S \subseteq D \times E$ such that $S = \{(x, y) \mid x \in D,\ y \in E,\ h(x) = y\}$.
+
+            We know $h(\bot_D) = \bot_E$ since $h$ is strict, so $S$ contains $(\bot_D, \bot_E)$.
+
+            \[
+                (f \times g)(x, y) = (f(x), g(y))
+            \]
+            Given $h(x) = y$, we need to show $h(f(x)) = g(y)$:
+            \[
+                h(f(x)) = g(h(x)) = g(y)
+            \]
+            So $S$ is stable.
+
+            It remains to show $S$ is chain-closed, which it is, i.e.\ for some chain
+            $(x_1, y_1) \sqsubseteq (x_2, y_2) \sqsubseteq \ldots$, its least upper bound is in S. 
+
+            We note that the least upper bound of pairs is computed componentwise. 
+
+            Given that D, E are domains, all chains in D, E have least upper bounds. Then, we note that because h is continuous, then $h(\bigsqcup x_n) = \bigsqcup h(x_n) = \bigsqcup y_n$, so the least upper bound is too in S. 
+
+            BY Scott induction then, $\fix(f \times g)$ is in S, so $h(\fix(f)) = \fix(g)$. 
+        }
+    \end{enumerate}
+\end{enumerate}
+\end{examquestion}
+
+\newpage
+
+\begin{examquestion}{2012}{7}{6}
+\begin{enumerate}
+    \item
+    If $D$ and $D'$ are domains, explain what is the function domain $D \to D'$; give its
+    partial order and least element, and explain how least upper bounds of chains
+    are calculated in it. \qmarks{4 marks}
+
+    \answer{
+        The function domain is given by the pair $(D \to D', \sqsubseteq)$, where $D \to D'$ is the set of continuous functions from $D$ to $D'$, and $\sqsubseteq$ is defined to be $f \sqsubseteq f' \Leftrightarrow \forall d, f(d) \sqsubseteq f'(d)$. 
+
+        The least element is $\bot_{D \to D'}(d) = \bot_{D'}$.
+
+        The least upper bounds are given by
+        \[
+            \Big(\bigsqcup_{n \geq 0} f_n\Big)(d) = \bigsqcup_{n \geq 0} f_n(d)
+        \]
+        i.e.\ the lub of a chain of functions, $\bigsqcup_n f_n$, needs to satisfy, for an arbitrary $d$,
+        $(\bigsqcup_n f_n)(d) = \bigsqcup_n f_n(d)$, so we compute the lub of the $f_n$ applied to $d$ to give the value when evaluating.
+    }
+
+    \item
+    An element $d$ of a domain $D$ is said to be \emph{isolated} if for all countable chains
+    $x_0 \sqsubseteq x_1 \sqsubseteq x_2 \sqsubseteq \ldots$ in $D$ with $d \sqsubseteq \bigsqcup_{n \geq 0} x_n$, there exists $i \geq 0$ with $d \sqsubseteq x_i$. We
+    write $K(D)$ for the subset of isolated elements.
+
+    Given domains $D$ and $D'$ and elements $d \in D$ and $d' \in D'$, let $[d, d'] : D \to D'$
+    be the function mapping each $x \in D$ to $d'$ if $d \sqsubseteq x$ and to $\bot$ otherwise.
+
+    \begin{enumerate}
+        \item
+        Prove that $[d, d']$ is monotone. \qmarks{2 marks}
+
+        \answer{
+            Given $D$, $D'$, and $d \in D$, $d' \in D'$, $[d, d'] : D \to D'$ is the function such that
+            \[
+                [d, d'](x) = \begin{cases}
+                    d', & d \sqsubseteq x \\
+                    \bot, & \text{otherwise}
+                \end{cases}
+            \]
+            To prove monotonicity, RTP: $\forall x, x'.\; x \sqsubseteq x' \implies [d, d'](x) \sqsubseteq [d, d'](x')$.
+
+            Let $x, x'$ be arbitrary. Suppose 3 cases:
+            \begin{itemize}
+                \item $d \sqsubseteq x \sqsubseteq x'$ $\implies$ $[d, d'](x) = d' \sqsubseteq d' = [d, d'](x')$ by reflexivity.
+                \item $x \sqsubseteq d \sqsubseteq x'$, $d \not\sqsubseteq x$ $\implies$ $[d, d'](x) = \bot \sqsubseteq d' = [d, d'](x')$.
+                \item $x \sqsubseteq x' \sqsubseteq d$, $d \not\sqsubseteq x'$ $\implies$ $[d, d'](x) = \bot \sqsubseteq \bot = [d, d'](x')$.
+            \end{itemize}
+        }
+
+        \item
+        Prove that if $f : D \to D'$ is monotone, then $[d, d'] \sqsubseteq f$ if and only if
+        $d' \sqsubseteq f(d)$. \qmarks{2 marks}
+
+        \answer{
+            Let $f : D \to D'$ be an arbitrary monotone function.
+
+            RTP: $[d, d'] \sqsubseteq f \iff d' \sqsubseteq f(d)$.
+
+            ($\Rightarrow$) Suppose $[d, d'] \sqsubseteq f$. By definition, $\forall x \in D.\; [d, d'](x) \sqsubseteq f(x)$.
+            We choose $x = d$. Then $[d, d'](d) = d' \sqsubseteq f(d)$.
+
+            ($\Leftarrow$) Suppose $d' \sqsubseteq f(d)$. We need to prove $[d, d'] \sqsubseteq f$, i.e.
+            \begin{equation}
+                \forall x \in D.\; [d, d'](x) \sqsubseteq f(x) \tag{1}
+            \end{equation}
+            We recall that $f$ is monotone, thus $\forall x, x' \in D.\; x \sqsubseteq x' \implies f(x) \sqsubseteq f(x')$.
+
+            From (1), let $y \in D$ be an arbitrary element. We split by cases.
+            \begin{itemize}
+                \item Case 1: $d \sqsubseteq y$. Then $[d, d'](y) = d' \sqsubseteq f(d) \sqsubseteq f(y)$.
+                \item Case 2: $d \not\sqsubseteq y$. Then $[d, d'](y) = \bot \sqsubseteq f(y)$ must be true by definition.
+            \end{itemize}
+        }
+
+        \item
+        Prove that if $d \in K(D)$, then $[d, d']$ is an element of the function domain
+        $D \to D'$. \qmarks{3 marks}
+
+        \answer{
+            To prove $D \to D'$ has $[d, d']$ as an element, we need to show it is continuous, i.e.\ it preserves lubs and is monotone.
+
+            Assume $d \in K(D)$, i.e.\ for all chains $x_0 \sqsubseteq \ldots \sqsubseteq x_n \sqsubseteq \ldots$ such that $d \sqsubseteq \bigsqcup_{n \geq 0} x_n$,
+            there is some $i$ such that $d \sqsubseteq x_i$.
+
+            It is already proven to be monotone by (i).
+
+            It remains to show it preserves lubs, that is, for all chains,
+            \[
+                [d, d']\Big(\bigsqcup_{n \geq 0} x_n\Big) = \bigsqcup_{n \geq 0} [d, d'](x_n)
+            \]
+            We know that by default, since it is monotone, $f(\bigsqcup d_n) \sqsupseteq \bigsqcup f(d_n)$.
+            It remains to show that $[d, d'](\bigsqcup_{n \geq 0} x_n) \sqsubseteq \bigsqcup_{n \geq 0} [d, d'](x_n)$ for all chains.
+            Let $x_0 \sqsubseteq x_1 \sqsubseteq \ldots$ be an arbitrary chain. Consider by cases.
+
+            Case $d \sqsubseteq \bigsqcup_{n \geq 0} x_n$: by assumption, $\exists i \geq 0$ such that $d \sqsubseteq x_i$.
+            By definition of $[d, d']$, $[d, d'](\bigsqcup_{n \geq 0} x_n) = d'$.
+            Looking at $\bigsqcup_{n \geq 0} [d, d'](x_n)$, we know $\exists i \geq 0$ such that $d \sqsubseteq x_i$,
+            so $\bigsqcup_{n \geq 0} [d, d'](x_n) = d'$. By reflexivity, we are done.
+
+            Case $d \not\sqsubseteq \bigsqcup_{n \geq 0} x_n$: then $[d, d'](\bigsqcup_{n \geq 0} x_n) = \bot \sqsubseteq \bigsqcup_{n \geq 0} [d, d'](x_n)$.
+        }
+
+        \item
+        Prove that if both $d \in K(D)$ and $d' \in K(D')$, then $[d, d']$ is an isolated
+        element of the function domain $D \to D'$. \qmarks{3 marks}
+
+        \answer{
+            Suppose $d \in K(D) \land d' \in K(D')$.
+
+            Let $f_0 \sqsubseteq \ldots$ be an arbitrary chain. Further suppose $[d, d'] \sqsubseteq \bigsqcup_{n \geq 0} f_n$.
+
+            RTP: $\exists i$ such that $[d, d'] \sqsubseteq f_i$.
+
+            We let $x \in D$ be arbitrary.
+
+            RTP: $[d, d'](x) \sqsubseteq f_i(x)$ for some $i$.
+
+            Then, cases. $d \sqsubseteq x \implies [d, d'](x) = d'$. We know each of the $f_i$ are monotone, and
+            $f_0 \sqsubseteq \ldots \sqsubseteq f_i \sqsubseteq \ldots$, so
+            \[
+                f_0(x) \sqsubseteq \ldots \sqsubseteq f_n(x) \sqsubseteq \ldots
+            \]
+            so this is a chain in $K(D')$. By recalling that each $f$ is continuous and how we compute lubs,
+            the least upper bound of this chain is
+            \[
+                \bigsqcup_{n \geq 0} f_n(x) = \Big(\bigsqcup_{n \geq 0} f_n\Big)(x)
+            \]
+            We further note $[d, d'] \sqsubseteq \bigsqcup_{n \geq 0} f_n$ by assumption, so by definition of $\sqsubseteq$,
+            \[
+                [d, d'](x) = d' \sqsubseteq \bigsqcup_{n \geq 0} f_n(x)
+            \]
+            So there is some $i$ for which $d' \sqsubseteq f_i(x)$.
+
+            Thus $[d, d'](x) \sqsubseteq f_i(x)$ for some $i$, as desired.
+        }
+
+        \item
+        Now suppose that every element of $D$ is the least upper bound of some
+        countable chain of isolated elements and the same is true for $D'$. Show that
+        each element $f$ of the function domain $D \to D'$ is the least upper bound of
+        the subset $F \stackrel{\text{def}}{=} \{[d, d'] \mid d \in K(D) \;\&\; d' \in K(D') \;\&\; d' \sqsubseteq f(d)\}$. \qmarks{6 marks}
+
+        \answer{
+            Suppose $\forall d \in D$, $d = \bigsqcup d_i$ for some chain $d_i$, and $\forall d' \in D'$, $d' = \bigsqcup d'_i$ for some chain,
+            where each element is isolated.
+
+            RTP: each $f$ is the lub of $F = \{[d, d'] \mid d \in K(D) \land d' \in K(D') \land d' \sqsubseteq f(d)\}$.
+
+            Let $f$ be arbitrary. We want to show it is the lub of this subset.
+
+            We show that for each $f_i = [d, d'] \in F$, $f_i \sqsubseteq f$.
+
+            We first show lub. Let $f_i \in F$ be arbitrary. By (iv), it is an isolated element of the function domain $D \to D'$.
+            $d' \sqsubseteq f(d)$.
+
+            Unsure about how to proceed. 
+        }
+    \end{enumerate}
+\end{enumerate}
+\end{examquestion}
+
+\newpage
+
+\begin{examquestion}{2018}{9}{5}
+\begin{enumerate}
+    \item
+    Give the definitions of poset (partially ordered set), cpo (chain complete poset),
+    and domain. \qmarks{2 marks}
+
+    \answer{
+        A poset is a pair of a set $P$ and a binary relation $\sqsubseteq$ that is reflexive, transitive and antisymmetric.
+
+        A cpo is a poset where all chains have a lub.
+
+        A domain is a cpo with a least element.
+    }
+
+    \item
+    An \emph{ideal} $I$ of a poset $\mathcal{P} = (P, \leq)$ is a subset $I$ of the set $P$ such that:
+    \begin{itemize}
+        \item $I$ is non-empty,
+        \item for every $x \in I$ and $y \in P$, $y \leq x$ implies $y \in I$, and
+        \item for every $x, y \in I$, there is $u \in I$ such that $x \leq u$ and $y \leq u$.
+    \end{itemize}
+    We write $\Idl(\mathcal{P})$, where $\mathcal{P}$ is a poset, for the set of all the ideals of $\mathcal{P}$.
+
+    \begin{enumerate}
+        \item
+        Show that $(\Idl(\mathcal{P}), \subseteq)$, where $\subseteq$ denotes the subset-inclusion relation, is a
+        cpo. \qmarks{3 marks}
+
+        \answer{
+            $\Idl(\mathcal{P})$ denotes the set of all ideals of $\mathcal{P}$. 
+
+            Show $(\Idl(\mathcal{P}), \subseteq)$ is a cpo, where $\subseteq$ is subset inclusion.
+
+            It remains to show all chains have a lub.
+
+            We note that ($\bigcup_{i \geq 0} I_i$) would be the least upper bound for the chain $I_1 \subseteq I_2 \subseteq \cdots$. We further note that this would be in $\Idl(P)$ given by the fact that if any of the elements it is the union over is non-empty, and that each of its elements satisfy the criterion for being an ideal.
+        }
+
+        \item
+        Show that $\Idl(P, \leq)$ is non-empty iff $P$ is non-empty. \qmarks{2 marks}
+
+        \answer{
+            RTP: $\Idl(P, \leq)$ is non-empty $\iff$ $P$ is non-empty.
+
+            ($\Rightarrow$) If $\Idl((P, \leq))$ is non-empty, there is some subset $I$ which satisfies the criteria.
+            Since $I \subseteq P$, $I$ non-empty $\implies$ $P$ non-empty.
+
+            ($\Leftarrow$) Given $P$ is non-empty, we have at minimum 1 element, given by at least $\{x \in P | x \leq p \}$ for some selected element $p$. 
+        }
+
+        \item
+        Give a necessary and sufficient condition on a poset $\mathcal{P}$ for the cpo $(\Idl(\mathcal{P}), \subseteq)$
+        to be a domain. Justify your answer. \qmarks{2 marks}
+
+        \answer{
+            P must have a least element, i.e.\ some ideal which is $\subseteq$ all others.
+
+            We note that each ideal must be non-empty, and for the cpo $(\Idl(\mathcal{P}), \subseteq)$ to be a domain, it must have a least element, so something that is the subset of all other subsets. Since it cannot be empty, and must be in all other subsets, it must contain at least one element which is smaller than all other elements. Moreover, given that this ideal must be smaller than all other, it must contain at most 1 smallest element, so P must have a least element. 
+
+        }
+    \end{enumerate}
+
+    \item
+    Give the definitions of monotone function between posets and of continuous
+    function between cpos. \qmarks{2 marks}
+
+    \answer{
+        Monotone: $\forall d, d' \in D.\; d \sqsubseteq d' \implies f(d) \sqsubseteq f(d')$.
+
+        Continuous: $\bigsqcup_{n \geq 0} f(x_n) = f\Big(\bigsqcup_{n \geq 0} x_n\Big)$.
+    }
+
+    \item
+    \begin{enumerate}
+        \item
+        For a monotone function $f : \mathcal{P} \to \mathcal{Q}$ between posets $\mathcal{P}$ and $\mathcal{Q}$, define
+        a continuous function $f^\# : (\Idl(\mathcal{P}), \subseteq) \to (\Idl(\mathcal{Q}), \subseteq)$ between the cpos
+        $(\Idl(\mathcal{P}), \subseteq)$ and $(\Idl(\mathcal{Q}), \subseteq)$. Prove that your definition is as requested. \qmarks{4 marks}
+
+        \answer{
+            We want $f^\#$ to be monotone and continuous. $f^\#$ is defined as
+            \[
+                f^\#(I) = \{ y \mid x \in I,\ y \leq f(x) \}
+            \]
+
+            We can see monotonicity is true, given by the fact that $I_1$ is a subset of $I_2$ so when $f^\#$ is applied to each set, $f^\#(I_1) \subseteq f^\#(I_2)$.
+            \[
+                I_1 \subseteq I_2 \implies f^\#(I_1) \subseteq f^\#(I_2)
+            \]
+            Suppose an arbitrary chain $I_1 \subseteq I_2 \subseteq \ldots$
+
+            RTP: $\bigsqcup_{n \geq 0} f^\#(I_n) \supseteq f^\#(\bigsqcup_{n \geq 0} I_n)$.
+            \begin{align*}
+                \bigsqcup_{n \geq 0} f^\#(I_n) &= \bigcup_{n \geq 0} f^\#(I_n)
+                    = \bigcup_{n \geq 0} \{ y \mid x \in I_n,\ y \leq f(x) \} \\
+                &= \{ y \mid x \in \textstyle\bigcup_{n \geq 0} I_n,\ y \leq f(x) \} \\
+                &= f^\#\Big(\bigsqcup_{n \geq 0} I_n\Big)
+            \end{align*}
+        }
+
+        \item
+        For the identity function $\id_{\mathcal{P}}$ on a poset $\mathcal{P}$, show that $(\id_{\mathcal{P}})^\#$ is the identity
+        function on the cpo $(\Idl(\mathcal{P}), \subseteq)$. \qmarks{1 mark}
+
+        \answer{
+            \begin{align*}
+                (\id_{\mathcal{P}})^\#(I) &= \{ x \in P \mid \exists y \in P.\; x \leq \id_{\mathcal{P}}(y) \} \\
+                &= \{ x \in P \mid \exists y \in P.\; x \leq y \} \\
+                &= I
+            \end{align*}
+        }
+
+        \item
+        For monotone functions $f : \mathcal{P} \to \mathcal{Q}$ and $g : \mathcal{O} \to \mathcal{P}$ between posets $\mathcal{O}$, $\mathcal{P}$,
+        and $\mathcal{Q}$, show that $f^\# \circ g^\# = (f \circ g)^\# : (\Idl(\mathcal{O}), \subseteq) \to (\Idl(\mathcal{Q}), \subseteq)$. \qmarks{4 marks}
+
+        \answer{
+            $f$, $g$ monotone.
+
+            RTP: $f^\# \circ g^\# = (f \circ g)^\#$.
+            \begin{align*}
+                f^\# \circ g^\#(I) &= \{ z \in Q \mid \exists y \in \{ a \in P \mid \exists x \in O.\; a \leq g(x) \}.\; z \leq f(y) \} \\
+                &= \{ z \in Q \mid \exists y \in P.\; \exists x \in O.\; y \leq g(x) \land z \leq f(y) \} \\
+                &= \{ z \in Q \mid \exists x \in O.\; z \leq f(g(x)) \}
+            \end{align*}
+        }
+    \end{enumerate}
+\end{enumerate}
+\end{examquestion}
+
+\newpage
+
+\begin{examquestion}{2020}{8}{6}
+\begin{enumerate}
+    \item
+    For a poset $(P, \sqsubseteq)$, the \emph{join} of $x, y \in P$ is defined to be the element $x \sqcup y \in P$
+    such that
+    \[
+        \forall p \in P.\; x \sqcup y \sqsubseteq p \iff (x \sqsubseteq p \land y \sqsubseteq p)
+    \]
+    A poset is said to be \emph{join complete} if every pair of elements in it has a join.
+
+    For a join-complete cpo $D$, show that the function $\sqcup : D \times D \to D$ mapping
+    $(x, y) \in D \times D$ to $x \sqcup y \in D$ is continuous. \qmarks{8 marks}
+
+    \answer{
+        Poset $(P, \sqsubseteq)$: the join of $x, y \in P$ is defined to be $x \sqcup y \in P$ such that
+        \[
+            \forall p \in P.\; (x \sqcup y) \sqsubseteq p \iff x \sqsubseteq p \land y \sqsubseteq p
+        \]
+        cpo (i.e.\ has an upper bound); join complete if all pairs have a join.
+
+        Show $\sqcup : D \times D \to D$ is continuous.
+
+        We need to show $\sqcup$ is monotone and preserves lubs.
+
+        \textbf{1. Monotone.} Suppose $(x, y) \sqsubseteq (x', y')$. We need to show
+        \[
+            x \sqcup y \sqsubseteq x' \sqcup y'
+        \]
+        By assumption, $x \sqsubseteq x' \land y \sqsubseteq y'$.
+        We know that by definition of $\sqcup$, it would be equivalent to prove that
+        \[
+            x \sqsubseteq x' \sqcup y' \land y \sqsubseteq x' \sqcup y'
+        \]
+
+        By reflexivity, $x' \sqcup y' \sqsubseteq x' \sqcup y'$ so $x' \sqsubseteq x' \sqcup y'$. Thus, $x \sqsubseteq x' \sqcup y'$.
+
+        \textbf{2. Continuity.} We want to show
+        \[
+            \Big(\bigsqcup_{i \geq 0} x_i\Big) \sqcup y = \bigsqcup_{i \geq 0} (x_i \sqcup y)
+            \quad \land \quad
+            x \sqcup \Big(\bigsqcup_{i \geq 0} y_i\Big) = \bigsqcup_{i \geq 0} (x \sqcup y_i)
+        \]
+        We need to show $\bigsqcup_{i \geq 0} (x_i \sqcup y) \sqsupseteq (\bigsqcup_{i \geq 0} x_i) \sqcup y$ only (since we already know that $\sqcup$ is monotone), for some chain
+        \[
+            x_0 \sqcup y \sqsubseteq x_1 \sqcup y \sqsubseteq \ldots 
+        \]
+        $\bigsqcup_{i \geq 0} (x_i \sqcup y) \sqsupseteq x_i \sqcup y$ for all $i$ by definition, so
+        \begin{equation}
+            \bigsqcup_{i \geq 0} (x_i \sqcup y) \sqsupseteq x_i \quad \land \quad \bigsqcup_{i \geq 0} (x_i \sqcup y) \sqsupseteq y \tag{1}
+        \end{equation}
+        It remains to show that $\bigsqcup_{i \geq 0} x_i \sqsubseteq \bigsqcup_{i \geq 0} (x_i \sqcup y)$.
+        We know by (1), $\bigsqcup_{i \geq 0} (x_i \sqcup y)$ is an upper bound on the $x_i$, so by definition of the least upper bound we know that $\bigsqcup_{i \geq 0} x_i \sqsubseteq \bigsqcup_{i \geq 0} (x_i \sqcup y)$ is true. 
+    }
+
+    \item
+    Let $(D, \sqsubseteq)$ be a domain.
+
+    \begin{enumerate}
+        \item
+        For a continuous function $f : D \to D$, prove that the subset of $D$
+        \[
+            \widehat{f} = \{ x \in D \mid f(x) \sqsubseteq x \}
+        \]
+        ordered by $\sqsubseteq$ is a domain. \qmarks{6 marks}
+
+        \answer{
+            $\widehat{f}$ appears to be the subset of pre-fixed points. 
+
+            $(D, \sqsubseteq)$ domain. Let $f : D \to D$ be continuous. Prove $(\widehat{f}, \sqsubseteq)$ is a domain, where
+            \[
+                \widehat{f} = \{ x \in D \mid f(x) \sqsubseteq x \}
+            \]
+            To prove it is a domain, we need to show it has a lub for all chains and a least element.
+
+            \textbf{1. Least element.} 
+            We know this is true by Kleene's fixed point theorem.
+            
+            \textbf{2. Lub for all chains of $\widehat{f}$.} Consider an arbitrary chain $x_1 \sqsubseteq \ldots$ where each $x_i \in \widehat{f}$.
+            Since $\widehat{f} \subseteq D$, by $(D, \sqsubseteq)$ being a domain, this too has a lub $\bigsqcup_{n \geq 0} x_n$ in $D$.
+            We need to show $\bigsqcup_{n \geq 0} x_n \in \widehat{f}$, i.e.\ $f(\bigsqcup_{n \geq 0} x_n) \sqsubseteq \bigsqcup_{n \geq 0} x_n$.
+
+            Since $f$ is continuous,
+            \[
+                f\Big(\bigsqcup_{n \geq 0} x_n\Big) = \bigsqcup_{n \geq 0} f(x_n)
+            \]
+            By definition of $\widehat{f}$, each $x_n \in \widehat{f}$ satisfies $f(x_n) \sqsubseteq x_n \sqsubseteq \bigsqcup_{m \geq 0} x_m$,
+            so $\bigsqcup_{m \geq 0} x_m$ is an upper bound of the $f(x_n)$, hence
+            \[
+                \bigsqcup_{n \geq 0} f(x_n) \sqsubseteq \bigsqcup_{n \geq 0} x_n
+            \]
+            So $\bigsqcup_{n \geq 0} x_n \in \widehat{f}$. As it is the least upper bound in $D$ and $\widehat{f}$ has the same order,
+            it is also the least upper bound of the chain in $\widehat{f}$.
+        }
+
+        \item
+        For $d \in D$, let ${\uparrow}(d) = \{ x \in D \mid d \sqsubseteq x \}$.
+
+        For a continuous function $g : D \to D$, prove that if $(D, \sqsubseteq)$ is join complete
+        then, for all $d \in D$, the subset of $D$
+        \[
+            {\uparrow}(d) \cap \widehat{g}
+        \]
+        ordered by $\sqsubseteq$ is a domain. \qmarks{6 marks}
+
+        \answer{
+            $d \in D$, ${\uparrow}(d) = \{ x \in D \mid d \sqsubseteq x \}$, i.e.\ the set of elements bigger than $d$.
+            $g : D \to D$ continuous. Suppose $(D, \sqsubseteq)$ is join complete.
+
+            RTP: $\forall d \in D$. ${\uparrow}(d) \cap \widehat{g}$ ordered by $\sqsubseteq$ is a domain.
+
+            Let $d$ be arbitrary. Then
+            \[
+                {\uparrow}(d) \cap \widehat{g} = \{ x \in D \mid d \sqsubseteq x \land g(x) \sqsubseteq x \}
+            \]
+            i.e.\ the pre-fixed points bigger than something.
+
+            We notice $\forall x \in {\uparrow}(d) \cap \widehat{g}$,
+            $d \sqsubseteq x \land g(x) \sqsubseteq x \iff d \sqcup g(x) \sqsubseteq x$ by definition of join.
+
+            Again, we need to prove ${\uparrow}(d) \cap \widehat{g}$ has a least element and all chains have a lub.
+
+            \textbf{Lub.} $x_1 \sqsubseteq x_2 \sqsubseteq \ldots$: we know this has a least upper bound in $D$.
+            We need to show this $\bigsqcup_{n \geq 0} x_n$ is in ${\uparrow}(d) \cap \widehat{g}$.
+            Well, clearly $d \sqsubseteq \bigsqcup_{n \geq 0} x_n$; we need to show $g(\bigsqcup_{n \geq 0} x_n) \sqsubseteq \bigsqcup_{n \geq 0} x_n$.
+            \[
+                g\Big(\bigsqcup_{n \geq 0} x_n\Big) = \bigsqcup_{n \geq 0} g(x_n)
+            \]
+            We know for each $x_i$, $g(x_i) \sqsubseteq x_i$, so
+            \[
+                \bigsqcup_{n \geq 0} g(x_n) \sqsubseteq \bigsqcup_{n \geq 0} x_n
+            \]
+
+            \textbf{Least element.}
+             (Unsure. I think something like $d \sqcup g(x))$ is this least element? 
+        }
+    \end{enumerate}
+\end{enumerate}
+\end{examquestion}
+
+\newpage
+
+\begin{examquestion}{2021}{8}{6}
+A \emph{right adjoint} of a monotone function $f : P \to Q$ between posets is a monotone
+function $g : Q \to P$ such that $\id_P \sqsubseteq g \circ f$ and $f \circ g \sqsubseteq \id_Q$.
+
+Let $f : P \to Q$ be a monotone function with a right adjoint $g : Q \to P$.
+
+\begin{enumerate}
+    \item
+    For $p \in P$ and $q \in Q$, prove that $f(p) \sqsubseteq_Q q$ if, and only if, $p \sqsubseteq_P g(q)$. \qmarks{4 marks}
+
+    \answer{
+        A right adjoint of a monotone $f : P \to Q$ is a monotone $g : Q \to P$ such that $\id_P \sqsubseteq g \circ f \land f \circ g \sqsubseteq \id_Q$.
+
+        Let $p \in P \land q \in Q$ be arbitrary.
+
+        RTP: $f(p) \sqsubseteq_Q q \iff p \sqsubseteq g(q)$.
+        \begin{align*}
+            (\Rightarrow) \quad f(p) \sqsubseteq q &\implies g \circ f(p) \sqsubseteq g(q) && \text{by monotonicity} \\
+            &\implies p \sqsubseteq g \circ f(p) \sqsubseteq g(q) && \text{by right adjoint} \\[1ex]
+            (\Leftarrow) \quad p \sqsubseteq g(q) &\implies f(p) \sqsubseteq f \circ g(q) && \text{by monotonicity} \\
+            &\implies f(p) \sqsubseteq f \circ g(q) \sqsubseteq q && \text{by right adjoint}
+        \end{align*}
+    }
+\end{enumerate}
+
+Let $h : P \to P$ and $\ell : Q \to Q$ be monotone functions such that $f \circ h = \ell \circ f : P \to Q$.
+
+\begin{enumerate}[resume]
+    \item
+    Prove that if $h$ has a least pre-fixed point $\fix(h)$ then $f(\fix(h))$ is a least pre-fixed
+    point of $\ell$. \qmarks{8 marks}
+
+    \answer{
+        Let $h$, $\ell$ be monotone satisfying $f \circ h = \ell \circ f : P \to Q$.
+
+        Suppose there exists some $\fix(h)$ such that $h(\fix(h)) \sqsubseteq \fix(h)$ and it is the least such point.
+
+        RTP: $f(\fix(h))$ is a least pre-fixed point of $\ell$, i.e.\ RTP
+        \begin{enumerate}
+            \item[1)] $\ell(f(\fix(h))) \sqsubseteq f(\fix(h))$
+            \item[2)] $\forall q \in Q.\; \ell(q) \sqsubseteq q \implies f(\fix(h)) \sqsubseteq q$
+        \end{enumerate}
+
+        \textbf{1)} By monotonicity, $f \circ h(\fix(h)) \sqsubseteq f(\fix(h))$.
+        By definition of $h, \ell$, $\ell \circ f(\fix(h)) \sqsubseteq f(\fix(h))$.
+
+        \textbf{2)} Let arbitrary $q \in Q$ be such that
+        \begin{equation}
+            \ell(q) \sqsubseteq q \tag{1}
+        \end{equation}
+        RTP: $f(\fix(h)) \sqsubseteq q$.
+
+        We know $\forall p \in P.\; h(p) \sqsubseteq p \implies \fix(h) \sqsubseteq p$.
+        We can see that if we can establish $h(p) \sqsubseteq p$, then $\fix(h) \sqsubseteq p$,
+        then $f(\fix(h)) \sqsubseteq f(p) \sqsubseteq q$ if we can also establish $p \sqsubseteq g(q)$.
+
+        We know $\ell(q) \sqsubseteq q \implies g \circ \ell(q) \sqsubseteq g(q)$ (and $f \circ g \circ \ell(q) \sqsubseteq q$).
+
+        We know $g \circ f \circ h = g \circ \ell \circ f$ and $\id_P \sqsubseteq g \circ f$, so
+        \[
+            h \sqsubseteq g \circ f \circ h \implies h \sqsubseteq g \circ \ell \circ f
+        \]
+        Also, from $f \circ h = \ell \circ f$:
+        \begin{align*}
+            f \circ h \circ g &= \ell \circ f \circ g \sqsubseteq \ell \\
+            g \circ f \circ h \circ g &= g \circ \ell \circ f \circ g \sqsubseteq g \circ \ell \\
+            h \circ g &\sqsubseteq g \circ f \circ h \circ g \sqsubseteq g \circ \ell
+        \end{align*}
+        So
+        \[
+            h(g \circ \ell(q)) \sqsubseteq h \circ g(q) \sqsubseteq g \circ \ell(q)
+        \]
+    }
+\end{enumerate}
+
+Further assume that $g \circ f = \id_P$, in which case $f$ is said to be an \emph{embedding} and $g$ a
+\emph{projection}.
+
+\begin{enumerate}[resume]
+    \item
+    Prove that if $\ell$ has a least pre-fixed point $\fix(\ell)$ then $g(\fix(\ell))$ is a least pre-fixed
+    point of $h$. \qmarks{8 marks}
+
+    \answer{
+        $g \circ f = \id_P$.
+
+        Suppose $\exists \fix(\ell)$ such that
+        \begin{equation}
+            \ell(\fix(\ell)) \sqsubseteq \fix(\ell) \land \forall q \in Q.\; \ell(q) \sqsubseteq q \implies \fix(\ell) \sqsubseteq q \tag{1}
+        \end{equation}
+        RTP: $g(\fix(\ell))$ is a least pre-fixed point of $h$.
+
+        \textbf{1)} RTP: $h(g(\fix(\ell))) \sqsubseteq g(\fix(\ell))$.
+
+        Equivalently, prove $f(h(g(\fix(\ell)))) \sqsubseteq \fix(\ell)$.
+        (Note $f \circ h = \ell \circ f$, so $g \circ f \circ h = h = g \circ \ell \circ f$, and $f \circ h \circ g = \ell \circ f \circ g \sqsubseteq \ell$.)
+
+        By (1), $\ell(\fix(\ell)) \sqsubseteq \fix(\ell)$
+        \[
+            \implies f \circ h \circ g(\fix(\ell)) = \ell \circ f \circ g(\fix(\ell)) \sqsubseteq \ell(\fix(\ell)) \sqsubseteq \fix(\ell)
+        \]
+
+        \textbf{2)} Suppose $p \in P$ such that $h(p) \sqsubseteq p$.
+
+        RTP: $g(\fix(\ell)) \sqsubseteq p$.
+
+        From our assumption, $f(h(p)) = l(f(p)) \sqsubseteq f(p)$. Thus, we know $\fix(\ell) \sqsubseteq f(p)$. This tell us $g \fix(\ell) \sqsubseteq g(f(p)) = p$. 
+    }
+\end{enumerate}
+\end{examquestion}
+
+\newpage
+
+\begin{examquestion}{2022}{8}{4}
+\begin{enumerate}
+    \item
+    For posets $D$ and $E$, and for monotone functions $f : D \to E$ and $g : E \to D$,
+    we write $f : D \cong E : g$ whenever $g \circ f = \id_D$ and $f \circ g = \id_E$. Moreover, we say
+    that $D$ and $E$ are \emph{isomorphic}, and write $D \cong E$, whenever $f : D \cong E : g$ for
+    some $f$ and $g$.
+
+    Prove that for domains $D$ and $E$, and for monotone functions $f : D \to E$ and
+    $g : E \to D$, if $f : D \cong E : g$ then $f$ and $g$ are continuous. \qmarks{4 marks}
+
+    \answer{
+        $D$, $E$ posets, monotone $f : D \to E \land g : E \to D$.
+        \begin{align*}
+            f : D \cong E : g &\iff g \circ f = \id_D \land f \circ g = \id_E \\
+            D \cong E &\iff \exists f, g \text{ s.t. } f : D \cong E : g
+        \end{align*}
+        RTP: $f : D \cong E : g \implies f, g$ continuous.
+
+        Since $f, g$ are both monotone, it remains to prove $f, g$ preserve lubs, that is,
+        \[
+            f\Big(\bigsqcup_{i \geq 0} d_i\Big) \sqsubseteq \bigsqcup_{i \geq 0} f(d_i) \quad \text{for all chains } d_1 \sqsubseteq \ldots
+        \]
+        We note $D$, $E$ are both domains, so any chain in $D$, $E$ has a lub.
+
+        Assume $f : D \to E \land g : E \to D$ such that $f : D \cong E : g$. Then $g \circ f = \id_D \land f \circ g = \id_E$.
+
+        We know $\bigsqcup_{n \geq 0} f(d_i) \sqsupseteq f(d_i)$ for all $i$.
+
+        We further note that the identity functions $\id_E$, $\id_D$ are continuous, i.e.\
+        $\id_D(\bigsqcup_{i \geq 0} d_i) = \bigsqcup_{n \geq 0} \id_D(d_i)$.
+        \begin{align*}
+            \bigsqcup_{i \geq 0} x_i = \bigsqcup_{i \geq 0} g \circ f(d_i) &\sqsubseteq g\Big(\bigsqcup_{i \geq 0} f(d_i)\Big) \text{ (by monotonicity)} \\
+            \implies \bigsqcup_{i \geq 0} x_i &\sqsubseteq g\Big(\bigsqcup_{i \geq 0} f(d_i)\Big) \\
+            \implies f\Big(\bigsqcup_{i \geq 0} x_i\Big) &\sqsubseteq f \circ g\Big(\bigsqcup_{i \geq 0} f(d_i)\Big) \\
+            &= \bigsqcup_{i \geq 0} f(d_i)
+        \end{align*}
+
+        Analogous for g. 
+    }
+
+    \item
+    A \emph{refsym} is defined to be a pair $\mathcal{A} = (A, \sim_A)$ consisting of a set $A$ together with
+    a binary relation on it ${\sim_A} \subseteq A \times A$ that is reflexive (namely, $x \sim_A x$ for all
+    $x \in A$) and symmetric (namely, $x \sim_A y$ implies $y \sim_A x$ for all $x, y \in A$).
+
+    For a refsym $\mathcal{A} = (A, \sim_A)$, define $\Delta(\mathcal{A}) = \{ \alpha \subseteq A \mid \forall x, y \in \alpha.\; x \sim_A y \}$.
+
+    \begin{enumerate}
+        \item
+        Prove that for a refsym $\mathcal{A}$, the pair $D(\mathcal{A}) = (\Delta(\mathcal{A}), \subseteq)$ is a domain. \qmarks{5 marks}
+
+        \answer{
+            $\mathcal{A} = (A, \sim_A)$, where $\sim_A$ is reflexive and symmetric.
+            \[
+                \Delta(\mathcal{A}) = \{ \alpha \subseteq A \mid \forall x, y \in \alpha.\; x \sim_A y \}
+            \]
+            $(\Delta(\mathcal{A}), \subseteq)$ is a domain: clearly a domain if $\Delta(\mathcal{A})$ is empty.
+            So we need to prove:
+            \begin{enumerate}
+                \item[1.] $\subseteq$ is a preorder \checkmark
+                \item[2.] all chains have a lub
+                \item[3.] it has a least element.
+            \end{enumerate}
+
+            \textbf{2. Lub.} Consider the arbitrary chain $\alpha_1 \subseteq \ldots$
+            Then, consider $\bigcup_{i \geq 0} \alpha_i$ to be the lub.
+            Clearly, since it is the union, $\forall \alpha_i$, $\alpha_i \subseteq \bigcup_{i \geq 0} \alpha_i$,
+            and further note it is in $\Delta(\mathcal{A})$.
+
+            \textbf{3. Least element} given by the empty set.
+        }
+
+        \item
+        For a set $A$, define a refsym $F(A)$ such that the domain $D(F(A))$ and the
+        flat domain $A_\bot$ are isomorphic. Establish the isomorphism $D(F(A)) \cong A_\bot$. \qmarks{5 marks}
+
+        \answer{
+            Define some $F(A)$ such that $D(F(A))$ and $A_\bot$ are isomorphic.
+
+            We define some relation $\sim_A$: we just let $\sim_A$ denote equality of objects.
+            Then $D(F(A))$ is given by $(\Delta((A, =)), \subseteq)$, where $(x, y) \in {=} \iff x = y$.
+
+            Then, we need to show some $f : D(F(A)) \to A_\bot$ and $g : A_\bot \to D(F(A))$ such that
+            $f \circ g = \id_{A_\bot}$ and $g \circ f = \id_{D(F(A))}$.
+            \[
+                g(x) = \begin{cases}
+                    \{x\}, & x \neq \bot \\
+                    \emptyset, & x = \bot
+                \end{cases}
+                \qquad
+                f(y) = \begin{cases}
+                    \bot, & y = \emptyset \\
+                    a, & y = \{a\}
+                \end{cases}
+            \]
+        }
+
+        \item
+        For refsyms $\mathcal{A}_1$ and $\mathcal{A}_2$ define a refsym $P(\mathcal{A}_1, \mathcal{A}_2)$ such that the domain
+        $D(P(\mathcal{A}_1, \mathcal{A}_2))$ and the product domain $D(\mathcal{A}_1) \times D(\mathcal{A}_2)$ are isomorphic.
+        Establish the isomorphism $D(P(\mathcal{A}_1, \mathcal{A}_2)) \cong D(\mathcal{A}_1) \times D(\mathcal{A}_2)$. \qmarks{6 marks}
+
+        \answer{
+            Unsure. I think its probably some $\sim_{P(\mathcal{A}_1, \mathcal{A}_2)}$ to be the 
+        }
+    \end{enumerate}
+\end{enumerate}
+\end{examquestion}
+
+\newpage
+
+\begin{examquestion}{2024}{8}{4}
+In all parts of this question, you are allowed to use theorems from the course, provided
+you state them precisely beforehand.
+
+Define the \emph{smash product} $D \otimes E$ of two domains $D$ and $E$ to be the set
+\[
+    \{(x, y) \in D \times E \mid x \neq \bot_D \land y \neq \bot_E\} \cup \{\bot_{D \otimes E}\}
+\]
+where $\bot_{D \otimes E}$ is a new element which is not a pair. This set is equipped with the
+order $\sqsubseteq_{D \otimes E}$ such that $\bot_{D \otimes E} \sqsubseteq_{D \otimes E} z$ for any $z$, and $(x, y) \sqsubseteq_{D \otimes E} (x', y')$ if and only
+if $x \sqsubseteq_D x'$ and $y \sqsubseteq_E y'$.
+
+\begin{enumerate}
+    \item
+    Show that the smash product of two domains is a domain. \qmarks{4 marks}
+
+    \answer{
+        $\sqsubseteq_{D \otimes E}$ is clearly reflexive, transitive and antisymmetric.
+        Further, the least element is just given by $\bot_{D \otimes E}$.
+
+        RTP: all chains have a lub.
+
+        Suppose we have an arbitrary chain such that
+        \[
+            (x_1, y_1) \sqsubseteq (x_2, y_2) \sqsubseteq \ldots
+        \]
+
+        We note that if the first few elements are $\bot_{D \otimes E}$, we can discard them. If they all $\bot_{D \otimes E}$, we know our least upper bound is also $\bot_{D \otimes E}$. We then consider only the cases where the start of the chain isn't $\bot_{D \otimes E}$. 
+
+        We note that $\bigsqcup_{i \geq 0} (x_i, y_i) = (\bigsqcup_{i \geq 0} x_i, \bigsqcup_{j \geq 0} y_j)$,
+        where $\bigsqcup_{i \geq 0} x_i$ is the least upper bound of $x_1 \sqsubseteq x_2 \sqsubseteq \ldots$, and similarly for $\bigsqcup_{j \geq 0} y_j$.
+
+        Clearly $(\bigsqcup_{i \geq 0} x_i, \bigsqcup_{j \geq 0} y_j) \sqsupseteq (x_i, y_j)$ for all $i, j$, and as
+        $\bigsqcup_{i \geq 0} x_i \in D$ and $\bigsqcup_{j \geq 0} y_j \in E$, we know
+        $(\bigsqcup_{i \geq 0} x_i, \bigsqcup_{j \geq 0} y_j) \in D \otimes E$. (Since also we know the individual chains cannot contain $\bot_D, \bot_E$ by definition of the smash product.)
+
+        Further, $(\bigsqcup_{i \geq 0} x_i, \bigsqcup_{j \geq 0} y_j) \sqsubseteq (x', y')$ if $\forall i, j.\; (x_i, y_j) \sqsubseteq (x', y')$.
+        Clearly, for this to be possible, $\forall i, j.\; x_i \sqsubseteq x' \land y_j \sqsubseteq y'$, and by the definition of the least upper bound,
+        \[
+            \bigsqcup_{i \geq 0} x_i \sqsubseteq x' \land \bigsqcup_{j \geq 0} y_j \sqsubseteq y'
+        \]
+
+        and we are done. 
+    }
+
+    \item
+    Given three domains $D$, $E$ and $F$, we call a function $f \in D \times E \to F$ \emph{bistrict} if
+    for any $x \in D$ and $y \in E$, $f(\bot, y) = \bot$ and $f(x, \bot) = \bot$.
+
+    Show that not all strict functions are bistrict. \qmarks{3 marks}
+
+    \answer{
+        Bistrict if $f(\bot, y) = \bot \land f(x, \bot) = \bot$.
+
+        We need to show not all strict functions are bistrict.
+
+        We know a strict function preserves lubs, is monotone, and satisfies $f(\bot_{D \times E}) = \bot_F$,
+        i.e.\ $f(\bot_D, \bot_E) = \bot_F$.
+
+        Clearly, this is a weaker restriction than bistrict.
+    }
+
+    \item
+    Let $D$, $E$ and $F$ be domains, and $f : D \times E \to F$ a function. Give a condition
+    on the currying $\cur(f) : D \to (E \to F)$ of $f$ that is necessary and sufficient for
+    $f$ to be bistrict. \qmarks{4 marks}
+
+    \answer{
+        $\cur(f)(d) = \lambda e \in E.\; f(d, e)$
+
+        (unsure) I think $\cur(f)$ needs to be strict. 
+    }
+
+    \item
+    We define the function $\smashfn$ as follows:
+    \begin{align*}
+        \smashfn : D \times E &\to D \otimes E \\
+        (x, y) &\mapsto (x, y) \quad \text{if } x \neq \bot \text{ and } y \neq \bot \\
+        (x, y) &\mapsto \bot_{D \otimes E} \quad \text{otherwise}
+    \end{align*}
+
+    Show that if $f : D \times E \to F$ is continuous and bistrict, then there exists a unique
+    $\tilde{f} : D \otimes E \to F$ that is strict and continuous and such that $f = \tilde{f} \circ \smashfn$. \qmarks{4 marks}
+
+    \answer{
+        Assume $f : D \times E \to F$ is bistrict and continuous, i.e.\ $\forall x, y.\; f(x, \bot) = f(\bot, y) = \bot$.
+
+        We need to show $\exists! \hat{f}.\; f = \hat{f} \circ \smashfn$ that is strict and continuous.
+
+        We need to construct this $\hat{f}$. We let this $\hat{f}$ be defined as
+        \[
+            \hat{f}(z) = \begin{cases}
+                \bot_F, & z = \bot_{D \otimes E} \\
+                f(z), & \text{otherwise}
+            \end{cases}
+        \]
+        Clearly,
+        \begin{align*}
+            \hat{f} \circ \smashfn(x, y) &= \begin{cases}
+                \hat{f}(x, y), & x \neq \bot \land y \neq \bot \\
+                \hat{f}(\bot_{D \otimes E}), & \text{otherwise}
+            \end{cases} \\
+            &= \begin{cases}
+                \bot_F, & x = \bot \lor y = \bot \\
+                f(x, y), & \text{otherwise}
+            \end{cases} \\
+            &= f(x, y)
+        \end{align*}
+        given $f$ is bistrict.
+
+        Clearly $\hat{f}$ is strict.
+
+        Further, we need to show $\hat{f}(\bigsqcup_{i \geq 0} x_i, y) \sqsubseteq \bigsqcup_{i \geq 0} \hat{f}(x_i, y)$.
+        Either $\bigsqcup_{i \geq 0} (x_i, y_i) = \bot$ or not.
+
+        If it is $\bot$, then $\hat{f}(\bigsqcup_{i \geq 0} (x_i, y_i)) = \bot_F \sqsubseteq \bigsqcup_{i \geq 0} \hat{f}(x_i, y_i)$.
+
+        Else,
+        \begin{align*}
+            \hat{f}\Big(\bigsqcup_{i \geq 0} (x_i, y_i)\Big) = f\Big(\bigsqcup_{i \geq 0} (x_i, y_i)\Big)
+            &= \bigsqcup_{i \geq 0} f(x_i, y_i) \\
+            &= \bigsqcup_{i \geq 0} \hat{f}(x_i, y_i)
+        \end{align*}
+    }
+
+    \item
+    Give the definition of $X_\bot$, the flat domain on a set $X$. \qmarks{1 mark}
+
+    \answer{
+        The underlying set is $X \uplus \{\bot\}$, and $x \sqsubseteq x' \iff x = \bot \lor x = x'$.
+    }
+
+    Given two sets $S$ and $T$, show that the domains $(S \times T)_\bot$ and $S_\bot \otimes T_\bot$ are
+    isomorphic, i.e.\ that there exist strict continuous functions $f : (S \times T)_\bot \to
+    S_\bot \otimes T_\bot$ and $g : S_\bot \otimes T_\bot \to (S \times T)_\bot$ such that $f \circ g = \id$ and $g \circ f = \id$. \qmarks{4 marks}
+
+    \answer{
+        Show that $(S \times T)_\bot$ and $S_\bot \otimes T_\bot$ are isomorphic.
+        \begin{align*}
+            f &: (S \times T)_\bot \to S_\bot \otimes T_\bot &
+            f(p) &= \begin{cases}
+                (s, t), & p = (s, t) \\
+                \bot_{S_\bot \otimes T_\bot}, & p = \bot
+            \end{cases} \\[1ex]
+            g &: S_\bot \otimes T_\bot \to (S \times T)_\bot &
+            g(p) &= \begin{cases}
+                (s, t), & p = (s, t),\ s \in S_\bot,\ t \in T_\bot \\
+                \bot, & p = \bot_{S_\bot \otimes T_\bot}
+            \end{cases}
+        \end{align*}
+    }
+\end{enumerate}
+\end{examquestion}
+
+\newpage
+
+\end{document}

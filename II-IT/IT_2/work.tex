@@ -1,0 +1,185 @@
+% Include the per-supervision info file.
+\input{./infofile.tex}
+
+\documentclass[10pt,\jkfside,a4paper]{article}
+
+% Pull in the template, configured as above.
+\input{../template/template.tex}
+
+% If you have any additional \usepackage commands, or other
+% macros or directives, put them here.  Remember not to edit
+% files in the template directory because any changes will
+% be overwritten when template updates are issued.
+\usepackage[breakable]{tcolorbox}
+
+\newcommand{\answer}[1]{
+    \begin{tcolorbox}[colframe=black, colback=white, sharp corners, boxrule=0.2mm, breakable]
+        #1
+    \end{tcolorbox}
+}
+
+% Question-type tag, e.g. \qtype{U}
+\newcommand{\qtype}[1]{\textbf{[#1]}~}
+
+\begin{document}
+
+% Your work here.
+% See example_sv/example.tex for LaTeX examples.
+
+{\small
+Key to question types:
+U: Core understanding (regurgitating notes);
+S: Standard (need to engage brain but should not take long);
+C: More challenging (errr\ldots\ more challenging);
+P: Exercise from MacKay.
+}
+
+\begin{enumerate}
+    \item
+    \qtype{U}
+    Prove the Kraft inequality, and that for any set of codes satisfying it there will be a uniquely decodable prefix code.
+
+    \answer{
+        The Kraft inequality states that for a code with a maximum length of $M$, and each codeword being length $l_i$, then that 
+        
+        \[ 
+            \sum_i 2^{-l_i} \leq 1
+        \]
+        
+        If we were to consider codewords that are shorter than the maximum length and still want there to be a uniquely decodable prefix code, we need to remove all codewords that might contain this codeword as a prefix. By this notion, we need to remove $2^{M - l_i}$ codewords, for each $l_i$, and this must be less than the maximum of codewords, $2^M$. Therefore, 
+
+        \[
+            \sum_i 2^{M - l_i} \leq 2^M \Rightarrow \sum_i 2^{-l_i} \leq 1
+        \]
+
+        By the very same notion which we derive this equality, if we know our codeword lengths satisfy this equality, we know that there exist some tree / set of codewords which form a uniquely decodable prefix code. 
+    }
+
+    \item
+    \qtype{U}
+    Explain how Arithmetic coding can get closer to the entropy of a source than Huffman coding. Under what circumstances does this occur?
+
+    \answer{
+        We note that for an optimal Huffman code, that we encode each (sequence of) symbol(s) in the alphabet we are trying to encode with a codeword, and this codeword must be at least 1 bit long. Due to this, we know that if each (sequence of) symbol(s) contains less than 1 bit of information, we are limited by this 1 bit restriction and thus can't get as close to entropy as we like. 
+
+        Arithmetic coding dosen't face this issue. Due to how we are encoding our symbols, we send some shortest single number which would fit in the range which represents the symbol we would like to represent. Due to this, we can group symbols so that the information they contain would exceed the 1 bit minimum restriction, and thus be able to get closer to the entropy of the source as compare to Huffman coding. 
+    }
+
+    \item
+    \qtype{S}
+    Explain why a terminating character is included in Arithmetic coding. If it were not included, what information would you need to decode a message? If it were included, what effect does the probability assigned to it have on the code?
+
+    \answer{
+        We need to consider that with arithmetic coding, we transmit a single number, which is the shortest single number in the range. In order to decode it, we need to deduce the final range which denotes the sequence of symbols we want to send, but this single number which is recieved can exist in any number of ranges. As such, when we try to decode a message without the terminating character, we would not know when to precisely stop, because we could always keep picking characters giving us this value. Without this terminating character, we would not know what prefix of the infinite sequence of symbols which this single number would decode to. Instead, what we would do is to send the number of symbols in the message out of band. 
+
+        To understand the effect of the probability assigned to the terminating character on the code, we assume it has been assigned some probabiltiy $\epsilon$. Then, the probability of the other symbols must be scaled by $1 - \epsilon$. Overall, since the cost of sending a message is the ceiling of the information of a message + 1, then we know that the additional information incured in including the terminating symbol is given by $- \log(\epsilon) - N \log (1 - \epsilon)$. Overall, when we differentiate this, we find a minimum cost is incured when $\epsilon = \frac{1}{N+1}$, so having the probability of the terminating symbol being the inverse of the successor of the average length of the messages is ideal. 
+    }
+
+    \item
+    \qtype{U}
+    What information must you convey to another party so that they can successfully decode a message you have encoded using Arithmetic coding?
+
+    \answer{
+        We need to convey the encoded message itself, and optionally the length of the decoded message being transmitted. Furthermore, both parties (encoding and decoding) need to share the same probability of the symbols contained within the alphabet for the message being delivered. 
+    }
+
+    \item
+    \qtype{S}
+    Compress the sequence ``BAABBBAAB'' using (i) Huffman coding, (ii) arithmetic coding where the full message is known in advance, and (iii) Lempel--Ziv compression with a 3-bit dictionary. Comment on what you find.
+
+    \answer{
+        For the huffman code, we recognise that there are only 2 choices, so we would encoded the sequence as 011000110 or 100111001. 
+
+        For the Arithmetic code, we suppose we know the relative probabilities as $A = \frac{4}{9}, B = \frac{5}{9}$. Computing the value, we get that: the range in question is somewhere like ($\frac{208052164}{387420489}, \frac{208852164}{387420489}$. We now need to find the shortest binary number within this range is 0.100010011.
+
+        We note that if we start off with A being encoded with 000 and B with 001, we get that the message is encoded as 001|000|000|001|101|011|001 with the dictionary containing 
+
+        \begin{align*} 
+            A &= 000 \\ 
+            B &= 001 \\ 
+            BA &= 010 \\ 
+            AA &= 011 \\ 
+            AB &= 100 \\ 
+            BB &= 101 \\ 
+            BBA &= 110 \\ 
+            AAB &= 111
+        \end{align*}
+    }
+
+    \item
+    \qtype{P}
+    [MacKay ex.\ 6.3, p.\ 118] Compare the following two techniques for generating random symbols from a nonuniform distribution $\{p_0, p_1\} = \{0.99, 0.01\}$:
+    \begin{enumerate}[label=\alph*)]
+        \item
+        The standard method: use a standard random number generator to generate an integer between 1 and $2^{32}$. Rescale the integer to $(0, 1)$. Test whether this uniformly distributed random variable is less than 0.99, and emit a 0 or 1 accordingly.
+
+        \item
+        Arithmetic coding using the correct model, fed with standard random bits.
+    \end{enumerate}
+    Roughly how many random bits will each method use to generate a thousand samples from this sparse distribution?
+
+    \answer{
+        I expect the first method to use $32000$ random bits, because the initial generation uses 32 bits each, and this is repeated a thousand times. 
+
+        I'm guessing what the second method is saying is that it has a arithmetic code, and we feed in a random string of bits to decide what sequence of random symbols to generate. In that case, we might consider the number of bits to be used to be close to the entropy of the non-uniform distribution, so $H_2(0.99) = 0.081$ bits per bit. As such, we might expect overall system to use about 81 bits for the one thousand symbols. 
+    }
+
+    \item
+    \qtype{P}
+    [MacKay ex.\ 6.4, p.\ 119] Prove that any uniquely decodable code from $\{0, 1\}^+$ to $\{0, 1\}^+$ necessarily makes some strings longer if it makes some strings shorter.
+
+    \answer{
+        We consider that if we encode the binary strings into some other set of binary strings representing a code, our original code would have, for instance, $N$ possible strings. If somehow the code would make some strings shorter but have no strings that are longer, then the codespace would have less strings than the space it is encoding. This would mean that necessarily, at least 2 strings are mapped to the same code, which would mean informatio  is lost and the code is no longer uniquely decodable. 
+    }
+
+    \item
+    \qtype{P}
+    [MacKay ex.\ 6.5, p.\ 120] Encode the string \texttt{000000000000100000000000} using the basic Lempel--Ziv algorithm.
+
+    \answer{
+        Considering the algorithm introduced in the book, the encoding of the string is given by $(0, 0), (1, 0), (10, 1), (11, 0), (01, 1), (100, 0), (110, 0)$. 
+    }
+
+    \item
+    \qtype{P}
+    [MacKay ex.\ 6.6, p.\ 120] Decode the string \texttt{00101011101100100100011010101000011} that was encoded using the basic Lempel--Ziv algorithm.
+
+    \answer{
+        To decode this, we lay out:
+
+        First, we split the string into (pointer, bit) pairs, where the $n$-th pair uses a pointer of $\lceil \log_2 n \rceil$ bits:
+        \[
+            \texttt{0|01|010|111|0110|0100|1000|1101|01010|00011}
+        \]
+        giving the pairs
+        \[
+            (\,,0)\ (0,1)\ (01,0)\ (11,1)\ (011,0)\ (010,0)\ (100,0)\ (110,1)\ (0101,0)\ (0001,1)
+        \]
+        Each pair is decoded as the dictionary entry at the pointer, followed by the bit, and is added to the dictionary:
+        \begin{center}
+            \resizebox{\linewidth}{!}{%
+            \begin{tabular}{c|ccccccccccc}
+                Index & \texttt{0} & \texttt{1} & \texttt{10} & \texttt{11} & \texttt{100} & \texttt{101} & \texttt{110} & \texttt{111} & \texttt{1000} & \texttt{1001} & \texttt{1010} \\
+                \hline
+                Pair & & $(\,,0)$ & $(0,1)$ & $(01,0)$ & $(11,1)$ & $(011,0)$ & $(010,0)$ & $(100,0)$ & $(110,1)$ & $(0101,0)$ & $(0001,1)$ \\
+                Phrase & $\lambda$ & \texttt{0} & \texttt{1} & \texttt{00} & \texttt{001} & \texttt{000} & \texttt{10} & \texttt{0010} & \texttt{101} & \texttt{0000} & \texttt{01}
+            \end{tabular}}
+        \end{center}
+        Concatenating the phrases, the decoded string is
+        \[
+            \texttt{0100001000100010101000001}
+        \]
+    }
+
+    \item
+    \qtype{S}
+    What is the Hamming distance? Calculate the Hamming distance between the codewords \texttt{010101100011} and \texttt{111110001100}. Indicate an application of the Hamming distance in error-correction.
+
+    \answer{
+        The hamming distance is the number of bits in which 2 words differ. The hamming distance between these 2 codewords is 9. 
+
+        The minimum hamming distance between 2 words tells us the code distance, and also gives us an indication of the number of bits that the error correction code can detect and correct. 
+    }
+\end{enumerate}
+
+\end{document}
