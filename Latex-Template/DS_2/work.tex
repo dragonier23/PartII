@@ -1,0 +1,762 @@
+% Include the per-supervision info file.
+\input{./infofile.tex}
+
+\documentclass[10pt,\jkfside,a4paper]{article}
+
+% Pull in the template, configured as above.
+\input{../template/template.tex}
+
+% If you have any additional \usepackage commands, or other
+% macros or directives, put them here.  Remember not to edit
+% files in the template directory because any changes will
+% be overwritten when template updates are issued.
+\usepackage{stmaryrd}
+\usepackage[breakable]{tcolorbox}
+
+\newcommand{\answer}[1]{
+    \begin{tcolorbox}[colframe=black, colback=white, sharp corners, boxrule=0.2mm, breakable]
+        #1
+    \end{tcolorbox}
+}
+
+% Right-aligned mark allocation, e.g. \qmarks{5 marks}
+\newcommand{\qmarks}[1]{{\unskip\nobreak\hfil\penalty50\hskip2em\hbox{}\nobreak\hfil[#1]%
+    \parfillskip=0pt \finalhyphendemerits=0 \par}}
+
+% Notation
+\newcommand{\fix}{\mathit{fix}}
+\newcommand{\sem}[1]{\llbracket #1 \rrbracket}
+\newcommand{\kw}[1]{\mathbf{#1}}              % PCF keywords and named terms
+\newcommand{\nat}{\mathit{nat}}
+\newcommand{\bool}{\mathit{bool}}
+\newcommand{\PCF}{\mathrm{PCF}}
+\newcommand{\ctxeq}{\cong_{\mathrm{ctx}}}
+\newcommand{\ctxle}{\leq_{\mathrm{ctx}}}
+\newcommand{\defeq}{\stackrel{\mathrm{def}}{=}}
+
+\begin{document}
+
+% Your work here.
+% See example_sv/example.tex for LaTeX examples.
+
+%% ---------------------------------------------------------------- Q1
+\begin{examquestion}{2009}{9}{6}
+\begin{enumerate}
+    \item
+    \begin{enumerate}
+        \item
+        Define the notion of \emph{contextual equivalence} in PCF. \qmarks{2 marks}
+
+        \answer{
+            Given a type $\tau$, typing context $\Gamma$, and all terms $t, t' \in \PCF_{\Gamma, \tau}$, we write $\Gamma \vdash t \ctxeq t' : \tau$ to hold for all evaluation contexts $C$ s.t. $\cdot \vdash_{\Gamma, \tau} C : \gamma$, where $\gamma$ is $\nat$ or $\bool$, for all values $V$, that
+            \[
+                C[t] \Downarrow_\gamma V \iff C[t'] \Downarrow_\gamma V.
+            \]
+        }
+
+        \item
+        Consider the following two closed PCF terms of type $\nat \to \nat \to \nat$.
+        \[
+            \begin{array}{rcl}
+                F & \defeq & \kw{fix}\bigl(\, \kw{fn}\, f : \nat \to \nat \to \nat.\ \kw{fn}\, x : \nat.\ \kw{fn}\, y : \nat. \\
+                  &        & \qquad \kw{if}\ \kw{zero}(x)\ \kw{then}\ \kw{0} \\
+                  &        & \qquad \kw{else}\ \kw{if}\ \kw{zero}(y)\ \kw{then}\ \kw{0} \\
+                  &        & \qquad \kw{else}\ \kw{succ}\bigl(\, f\, (\kw{pred}\ x)\, (\kw{pred}\ y) \bigr)\, \bigr) \\[2ex]
+                G & \defeq & \kw{fix}\bigl(\, \kw{fn}\, g : \nat \to \nat \to \nat.\ \kw{fn}\, x : \nat.\ \kw{fn}\, y : \nat. \\
+                  &        & \qquad \kw{if}\ \kw{zero}(y)\ \kw{then}\ \kw{0} \\
+                  &        & \qquad \kw{else}\ \kw{if}\ \kw{zero}(x)\ \kw{then}\ \kw{0} \\
+                  &        & \qquad \kw{else}\ \kw{succ}\bigl(\, g\, (\kw{pred}\ x)\, (\kw{pred}\ y) \bigr)\, \bigr)
+            \end{array}
+        \]
+        Are $F$ and $G$ contextually equivalent? Justify your answer. \qmarks{5 marks}
+
+        \answer{
+            No.
+
+            We note that
+            \[
+                \begin{array}{rcl}
+                    F & = & \kw{fix}(\kw{fn}\, f : \nat \to \nat \to \nat.\ \kw{fn}\, x : \nat.\ \kw{fn}\, y : \nat. \\
+                      &   & \qquad \kw{if}\ \kw{zero}(x)\ \kw{then}\ \kw{0}\ \kw{else}\ \kw{if}\ \kw{zero}(y)\ \kw{then}\ \kw{0} \\
+                      &   & \qquad \kw{else}\ \kw{succ}(f\, (\kw{pred}\ x)\, (\kw{pred}\ y)))
+                \end{array}
+            \]
+            Let the internal of $\kw{fix}$ be $\hat{f}$, so $F = \kw{fix}\, \hat{f}$, and respectively for $g$. Then, 
+            \[
+                \begin{array}{rcl}
+                    (F)(\Omega, 0) = \hat{f} F (\Omega, 0) \\
+                    (G)(\Omega, 0) = \hat{g} G (\Omega, 0)
+                \end{array}
+            \]
+
+            Clearly, we can see that F will in this context, diverge, but G would evaluate to 0. 
+        }
+    \end{enumerate}
+
+    \item
+    \begin{enumerate}
+        \item
+        Define a closed PCF term $H : (\nat \to \nat \to \nat) \to \nat \to \nat \to \nat$ such that $\sem{\kw{fix}(H)} \in \bigl(\mathbb{N}_\bot \to (\mathbb{N}_\bot \to \mathbb{N}_\bot)\bigr)$ satisfies
+        \[
+            \sem{\kw{fix}(H)}\,(i)\,(j) \;=\; \max(i, j)
+        \]
+        for all $i, j \in \mathbb{N}$. \qmarks{4 marks}
+
+        \answer{
+            \[
+                \begin{array}{l}
+                    \kw{fn}\, h : \nat \to \nat \to \nat.\ \kw{fn}\, x : \nat.\ \kw{fn}\, y : \nat. \\
+                    \qquad \kw{if}\ \kw{zero}(x)\ \kw{then}\ y \\
+                    \qquad \kw{else}\ \kw{if}\ \kw{zero}(y)\ \kw{then}\ x \\
+                    \qquad \kw{else}\ \kw{succ}(H\, (\kw{pred}\ x)\, (\kw{pred}\ y))
+                \end{array}
+            \]
+        }
+
+        \item
+        Let
+        \[
+            S \defeq \{\, f \in \bigl(\mathbb{N}_\bot \to (\mathbb{N}_\bot \to \mathbb{N}_\bot)\bigr) \mid f(x)(y) = f(y)(x) \text{ for all } x, y \in \mathbb{N}_\bot \,\}
+        \]
+        Show that the subset $S \subseteq \bigl(\mathbb{N}_\bot \to (\mathbb{N}_\bot \to \mathbb{N}_\bot)\bigr)$ is admissible. \qmarks{4 marks}
+
+        \answer{
+            We need to show that $S$ contains the bottom element and is chain closed.
+            \[
+                \bot_{(\mathbb{N}_\bot \to (\mathbb{N}_\bot \to \mathbb{N}_\bot))}(x)(y) = \bot_{\mathbb{N}_\bot} = \bot_{(\mathbb{N}_\bot \to (\mathbb{N}_\bot \to \mathbb{N}_\bot))}(y)(x)
+            \]
+            We need to further show the lubs of chains of $S$ are also in $S$. Consider an arbitrary chain $f_0 \sqsubseteq f_1 \sqsubseteq \ldots$
+
+            The lub is denoted $\bigsqcup_{i \geq 0} f_i$. We need to show $(\bigsqcup f_i)(x)(y) = (\bigsqcup f_i)(y)(x)$:
+            \[
+                \Bigl(\bigsqcup f_i\Bigr)(x)(y) = \bigsqcup f_i(x)(y) = \bigsqcup f_i(y)(x) = \Bigl(\bigsqcup f_i\Bigr)(y)(x)
+            \]
+        }
+
+        \item
+        Show that
+        \[
+            \sem{\kw{fix}(H)}\,(x)\,(y) \;=\; \sem{\kw{fix}(H)}\,(y)\,(x)
+        \]
+        for all $x, y \in \mathbb{N}_\bot$. \qmarks{5 marks}
+
+        [Hint: Use Scott's Fixed-Point Induction Principle.]
+
+        \answer{
+            \begin{align*}
+                \sem{\kw{fix}(H)}(x)(y) &= \fix(\sem{H})(x)(y) \\
+            \end{align*}
+            Just need to show
+            \[
+                \sem{\kw{fix}(H)} = \fix(\sem{H}) = \lambda i \in \mathbb{N}_\bot.\ \lambda j \in \mathbb{N}_\bot.\ \max(i, j)
+            \]
+            is in $S$, i.e.\ that $S$ is closed under $\sem{H}$. So show that $\sem{H}(f)$ is in $S$.
+
+            Suppose we have arbitrary $f$ in $S$. Then, $\forall x, y \in \mathbb{N}_\bot.\ f(x)(y) = f(y)(x)$.
+
+            We need to show $\sem{H}(f)(x)(y) = \sem{H}(f)(y)(x)$.
+            \begin{align*}
+                \sem{H}(f)(x)(y)
+                    &= \mathit{if}(\mathit{zero?}_\bot(x), \langle y, \mathit{if}(\mathit{zero?}_\bot(y), \langle x, \mathit{succ}(f(\mathit{pred}\ x)(\mathit{pred}\ y)) \rangle) \rangle) \\
+                    &= \mathit{if}(\mathit{zero?}_\bot(y), \langle x, \mathit{if}(\mathit{zero?}_\bot(x), \langle y, \mathit{succ}(f(\mathit{pred}\ y)(\mathit{pred}\ x)) \rangle) \rangle) \\
+                    &= \sem{H}(f)(y)(x)
+            \end{align*}
+            So overall, $\fix(\sem{H})$ is in $S$.
+        }
+    \end{enumerate}
+\end{enumerate}
+\end{examquestion}
+
+%% ---------------------------------------------------------------- Q2
+\begin{examquestion}{2014}{9}{4}
+Let $\tau$ be a PCF type.
+\begin{enumerate}
+    \item
+    Consider the PCF terms
+    \[
+        \begin{array}{rcl}
+            \kw{head}   & : & (\nat \to \tau) \to \tau \\
+            \kw{tail}   & : & (\nat \to \tau) \to \nat \to \tau \\
+            \kw{repeat} & : & (\nat \to \tau) \to \nat \to \tau
+        \end{array}
+    \]
+    given by the following definitions
+    \[
+        \begin{array}{rcl}
+            \kw{head}   & = & \kw{fn}\, s : \nat \to \tau.\ s(\kw{0}) \\
+            \kw{tail}   & = & \kw{fn}\, s : \nat \to \tau.\ \kw{fn}\, n : \nat.\ s(\kw{succ}\, n) \\
+            \kw{repeat} & = & \kw{fix}\bigl(\, \kw{fn}\, f : (\nat \to \tau) \to \nat \to \tau.\ \kw{fn}\, s : \nat \to \tau.\ \kw{fn}\, n : \nat. \\
+                        &   & \qquad \kw{if}\ (\kw{zero}\, n)\ \kw{then}\ (\kw{head}\, s) \\
+                        &   & \qquad \kw{else}\ \kw{if}\ \bigl(\kw{zero}(\kw{pred}\, n)\bigr)\ \kw{then}\ (\kw{head}\, s) \\
+                        &   & \qquad \kw{else}\ f\, (\kw{tail}\, s)\, \bigl(\kw{pred}(\kw{pred}\, n)\bigr)\, \bigr)
+        \end{array}
+    \]
+    Show that
+    \[
+        \sem{\, \kw{fn}\, s : \nat \to \tau.\ \kw{tail}\bigl(\kw{tail}(\kw{repeat}\, s)\bigr) \,}
+        \;=\;
+        \sem{\, \kw{fn}\, s : \nat \to \tau.\ \kw{repeat}(\kw{tail}\, s) \,}
+    \]
+    in the domain $\bigl((\mathbb{N}_\bot \to \sem{\tau}) \to (\mathbb{N}_\bot \to \sem{\tau})\bigr)$. \qmarks{6 marks}
+
+    \answer{
+        \[
+            \sem{\kw{fn}\, s : \nat \to \tau.\ \kw{tail}(\kw{tail}(\kw{repeat}\, s))} = \lambda s \in \sem{\nat \to \tau}.\ \sem{\kw{tail}(\kw{tail}(\kw{repeat}\, s))}
+        \]
+        Just need to show $\sem{\kw{tail}(\kw{tail}(\kw{repeat}\, s))} = \sem{\kw{repeat}(\kw{tail}\, s)}$.
+        \begin{align*}
+            \sem{\kw{tail}(\kw{tail}(\kw{repeat}\, s))}
+                &= \sem{\kw{fn}\, n : \nat.\ \kw{tail}(\kw{repeat}\, s)(\kw{succ}\, n)} \\
+                &= \sem{\kw{fn}\, n : \nat.\ \kw{repeat}\, s\, (\kw{succ}(\kw{succ}\, n))}
+        \end{align*}
+        So,
+        \begin{align*}
+            \sem{\kw{tail}(\kw{tail}(\kw{repeat}\, s))}(n)
+                &= \begin{cases}
+                    \bot, & n = \bot \\
+                    \sem{\kw{repeat}}\, s\, (n + 2), & \text{otherwise}
+                \end{cases} \\
+                &= \sem{\kw{repeat}}\, (\sem{\kw{tail}}\, s)\, n
+        \end{align*}
+    }
+
+    \item
+    Define a closed PCF term
+    \[
+        \kw{shuffle} : (\nat \to \tau) \to (\nat \to \tau) \to \nat \to \tau
+    \]
+    such that
+    \[
+        \begin{array}{rcl}
+            \sem{\kw{head}}\bigl(\sem{\kw{shuffle}}\ s\ t\bigr) & = & \sem{\kw{head}\ s} \\
+            \sem{\kw{tail}}\bigl(\sem{\kw{shuffle}}\ s\ t\bigr) & = & \sem{\kw{shuffle}}\ t\ (\sem{\kw{tail}}\ s)
+        \end{array}
+    \]
+    for all $s, t \in (\mathbb{N}_\bot \to \sem{\tau})$. Briefly justify your answer. \qmarks{5 marks}
+
+    \answer{
+        \[
+            \begin{array}{rcl}
+                \kw{shuffle} & = & \kw{fix}(\kw{fn}\, f : (\nat \to \tau) \to (\nat \to \tau) \to \nat \to \tau. \\
+                             &   & \qquad \kw{fn}\, \ell_1 : \nat \to \tau.\ \kw{fn}\, \ell_2 : \nat \to \tau.\ \kw{fn}\, n : \nat. \\
+                             &   & \qquad \kw{if}\ \kw{zero}\, n\ \kw{then}\ \kw{head}\, \ell_1 \\
+                             &   & \qquad \kw{else}\ f\, \ell_2\, (\kw{tail}\, \ell_1)\, (\kw{pred}\, n))
+            \end{array}
+        \]
+    }
+
+    \item
+    \begin{enumerate}
+        \item
+        Define the notion of least pre-fixed point $\fix(f)$ in a domain $D$ of a continuous function $f$ in the function domain $(D \to D)$. \qmarks{3 marks}
+
+        \answer{
+            Defined to be s.t. $f(\fix(f)) \sqsubseteq \fix(f)$ and $\forall d.\ f(d) \sqsubseteq d \implies \fix(f) \sqsubseteq d$.
+        }
+
+        \item
+        Prove that
+        \[
+            \sem{\kw{repeat}} \sqsubseteq \sem{\kw{fn}\, s : \nat \to \tau.\ \kw{shuffle}\, s\, s}
+        \]
+        in the domain $\bigl((\mathbb{N}_\bot \to \sem{\tau}) \to (\mathbb{N}_\bot \to \sem{\tau})\bigr)$. \qmarks{6 marks}
+
+        \answer{
+            Let the internal of $\kw{fix}$ in $\kw{repeat}$ be $\hat{f}$, so $\kw{repeat} = \kw{fix}(\hat{f})$. We need to prove $\sem{\kw{repeat}} \sqsubseteq \sem{\kw{fn}\, s : \nat \to \tau.\ \kw{shuffle}\, s\, s}$, i.e.
+            \[
+                \sem{\kw{fix}(\hat{f})} = \fix(\sem{\hat{f}}) \sqsubseteq \sem{\kw{fn}\, s : \nat \to \tau.\ \kw{shuffle}\, s\, s}
+            \]
+            Equivalently, prove
+            \[
+                \sem{\hat{f}}(\sem{\kw{fn}\, s : \nat \to \tau.\ \kw{shuffle}\, s\, s}) \sqsubseteq \sem{\kw{fn}\, s : \nat \to \tau.\ \kw{shuffle}\, s\, s}
+            \]
+            Applying the left-hand side to $s$ and $n$,
+            \begin{align*}
+                & \sem{\hat{f}}(\sem{\kw{fn}\, s : \nat \to \tau.\ \kw{shuffle}\, s\, s})(s)(n) \\
+                &\quad = \begin{cases}
+                    \bot_{\mathbb{N}_\bot}, & \text{if } n = \bot \\
+                    \sem{\kw{head}}\, s, & \text{if } n = 0 \text{ or } n = 1 \\
+                    \sem{\kw{shuffle}}\, \sem{\kw{tail}\, s}\, \sem{\kw{tail}\, s}\, (n - 2), & \text{otherwise}
+                \end{cases} \\
+                &\quad \sqsubseteq \sem{\kw{shuffle}}\, s\, s\, n
+            \end{align*}
+            For $n = 0$ and $n = 1$, this is $\sqsubseteq \sem{\kw{head}}\, s$. For other $n$,
+            \begin{align*}
+                \sem{\kw{shuffle}}\, \sem{\kw{tail}\, s}\, \sem{\kw{tail}\, s}\, (n - 2)
+                    &= \sem{\kw{shuffle}}\, s\, \sem{\kw{tail}\, s}\, (n - 1) \\
+                    &= \sem{\kw{shuffle}}\, s\, s\, n
+            \end{align*}
+        }
+    \end{enumerate}
+\end{enumerate}
+\end{examquestion}
+
+%% ---------------------------------------------------------------- Q3
+\begin{examquestion}{2016}{9}{5}
+For all PCF types $\tau$ and all $M \in \PCF_{\tau \to \bool}$, let $M^{\#} \subseteq \sem{\tau}$ be defined as
+\[
+    M^{\#} = \{\, d \in \sem{\tau} \mid \sem{M}(d) = \mathit{true} \,\}
+\]
+Indicate whether the following statements are true or false, respectively providing a proof or a counterexample. You may use any standard results provided that you state them clearly.
+\begin{enumerate}
+    \item
+    For all PCF types $\tau$ and all $M, N \in \PCF_{\tau \to \bool}$, if $M^{\#} \subseteq N^{\#}$ then $\vdash M \ctxle N : \tau$. \qmarks{5 marks}
+
+    \answer{
+        No.
+
+        $M \ctxle N$ only if in all contexts $C$, we have that $C[M] \Downarrow V \implies C[N] \Downarrow V$.
+
+        Suppose $M(d) = \mathit{false}$, so $d \notin M^{\#}$. So there is no guarantee if $d \in N^{\#}$. Suppose it is, then $M(d)$ would evaluate to false but $N(d)$ would evaluate to true. 
+    }
+
+    \item
+    For all PCF types $\tau$ and all $M, N \in \PCF_{\tau \to \bool}$, if $\vdash M \ctxle N : \tau$ then $M^{\#} \subseteq N^{\#}$. \qmarks{5 marks}
+
+    \answer{
+        Suppose $M \ctxle N : \tau$. By extensionality, $\forall t \in \PCF_\tau.\ M\, t \ctxle N\, t : \bool$, i.e.
+        \[
+            M\, t \Downarrow \kw{true} \implies N\, t \Downarrow \kw{true}
+        \]
+        Does $M^{\#} \subseteq N^{\#}$? The question is whether this implies that
+        \[
+            \sem{M}(t) = \mathit{true} \implies \sem{N}(t) = \mathit{true}
+        \]
+        However, we know this is not necessarily true, i.e.\ $M\, t \Downarrow \kw{true} \not\Rightarrow \sem{M}(t) = \mathit{true}$ for all $M, t, \tau$.
+
+        We know $T_{\mathit{true}}, T_{\mathit{false}}$ are contextually equivalent, but are not denotationally equal.
+    }
+
+    \item
+    For all PCF types $\tau$ and all $M, N \in \PCF_{\tau \to \bool}$, there exists $P \in \PCF_{(\tau \to \bool) \to ((\tau \to \bool) \to (\tau \to \bool))}$ such that $(P\, M\, N)^{\#} = M^{\#} \cap N^{\#}$. \qmarks{5 marks}
+
+    \answer{
+        True. We need some $P$ s.t. $(P\, M\, N)^{\#} = M^{\#} \cap N^{\#}$, i.e.\ $d \in (P\, M\, N)^{\#}$ iff $\sem{M}(d) = \mathit{true}$ and $\sem{N}(d) = \mathit{true}$.
+        \[
+            \begin{array}{rcl}
+                P & = & \kw{fn}\, f : \tau \to \bool.\ \kw{fn}\, g : \tau \to \bool.\ \kw{fn}\, d : \tau. \\
+                  &   & \qquad \kw{if}\ f(d)\ \kw{then}\ g(d)\ \kw{else}\ \kw{false}
+            \end{array}
+        \]
+        \[
+            \sem{P\, M\, N}(d) = \begin{cases}
+                \sem{M}(d), & \sem{M}(d) = \mathit{true} \\
+                \sem{N}(d), & \text{otherwise}
+            \end{cases}
+        \]
+    }
+
+    \item
+    For all PCF types $\tau$ and all $M, N \in \PCF_{\tau \to \bool}$, there exists $P \in \PCF_{(\tau \to \bool) \to ((\tau \to \bool) \to (\tau \to \bool))}$ such that $(P\, M\, N)^{\#} = M^{\#} \cup N^{\#}$.
+
+    \emph{Hint}: Consider the fact, for which you need not provide a proof, that there is no PCF-definable function $f \in (\mathbb{B}_\bot \to (\mathbb{B}_\bot \to \mathbb{B}_\bot))$ such that $f\, \mathit{true}\, \bot = f\, \bot\, \mathit{true} = \mathit{true}$ and $f\, \mathit{false}\, \mathit{false} \neq \mathit{true}$. \qmarks{5 marks}
+
+    \answer{
+        Suppose there exists one term $P$ such that $(P\, M\, N)^{\#} = M^{\#} \cup N^{\#}$. Then, we show we can define the following:
+        \[
+            \begin{array}{rcl}
+                f & = & \kw{fn}\, x : \bool.\ \kw{fn}\, y : \bool.\ P\, (\kw{fn}\, b : \bool.\ \kw{if}\ b\ \kw{then}\ x\ \kw{else}\ \kw{false}) \\
+                             &   & \qquad (\kw{fn}\, b : \bool.\ \kw{if}\ b\ \kw{then}\ y\ \kw{else}\ \kw{false})\ \kw{true}
+            \end{array}
+        \]
+
+        Then, f would be our function in the hint, in PCF, so this cannot be the case. 
+    }
+\end{enumerate}
+\end{examquestion}
+
+%% ---------------------------------------------------------------- Q4
+% The past-papers site files this Part II Paper 7 question under "p27".
+\begin{examquestion}{2018}{27}{6}
+Consider the concocted language $\PCF_*$ obtained from the language PCF by extending it with:
+\begin{itemize}
+    \item Types
+    \[
+        \tau ::= \cdots \mid \tau * \tau
+    \]
+
+    \item Expressions
+    \[
+        M ::= \cdots \mid \kw{pair}(M, M) \mid \kw{left}(M) \mid \kw{right}(M)
+    \]
+
+    \item Typing rules
+    \[
+        \frac{\Gamma \vdash M_1 : \tau_1 \quad \Gamma \vdash M_2 : \tau_2}
+             {\Gamma \vdash \kw{pair}(M_1, M_2) : \tau_1 * \tau_2}
+        \qquad
+        \frac{\Gamma \vdash M : \tau_1 * \tau_2}
+             {\Gamma \vdash \kw{left}(M) : \tau_1}
+        \qquad
+        \frac{\Gamma \vdash M : \tau_1 * \tau_2}
+             {\Gamma \vdash \kw{right}(M) : \tau_2}
+    \]
+
+    \item Values
+    \[
+        V ::= \cdots \mid \kw{pair}(V, V)
+    \]
+
+    \item Operational semantics
+    \[
+        \frac{M_1 \Downarrow_{\tau_1} V_1 \qquad M_2 \Downarrow_{\tau_2} V_2}
+             {\kw{pair}(M_1, M_2) \Downarrow_{\tau_1 * \tau_2} \kw{pair}(V_1, V_2)}
+    \]
+    \[
+        \frac{M \Downarrow_{\tau_1 * \tau_2} \kw{pair}(V_1, V_2)}
+             {\kw{left}(M) \Downarrow_{\tau_1} V_1}
+        \qquad
+        \frac{M \Downarrow_{\tau_1 * \tau_2} \kw{pair}(V_1, V_2)}
+             {\kw{right}(M) \Downarrow_{\tau_2} V_2}
+    \]
+\end{itemize}
+\begin{enumerate}
+    \item
+    Give a denotational semantics for the above extension of PCF. \qmarks{3 marks}
+
+    \answer{
+        We need to define $\sem{\tau * \tau}$ and $\sem{\kw{pair}(M, M)}$, $\sem{\kw{left}(M)}$, $\sem{\kw{right}(M)}$. We define
+        \begin{align*}
+            \sem{\tau * \tau}        &\defeq \sem{\tau} \times \sem{\tau} \\
+            \sem{\kw{pair}(M, M)}    &= \sem{M} \times \sem{M} \\
+            \sem{\kw{left}(M)}       &= \mathit{fst}\, \sem{M} \\
+            \sem{\kw{right}(M)}      &= \mathit{snd}\, \sem{M}
+        \end{align*}
+    }
+
+    \item
+    Show that the denotation of types are domains and that the denotation of terms are continuous functions. You may use any standard results provided that you state them clearly. \qmarks{5 marks}
+
+    \answer{
+        \begin{enumerate}[label=\arabic*.]
+            \item
+            We need to show, for all domains $\sem{\tau}, \sem{\tau'}$, $\sem{\tau * \tau'}$ is a domain. This is a product of 2 domains.
+
+            \item
+            Show denotations of terms are continuous.
+            \[
+                \sem{\Gamma \vdash \kw{pair}(M_1, M_2) : \tau * \tau'} = \lambda \rho \in \sem{\Gamma}.\ (\sem{\Gamma \vdash M_1 : \tau}(\rho), \sem{\Gamma \vdash M_2 : \tau'}(\rho))
+            \]
+            We assume $\sem{\Gamma \vdash M_1 : \tau}$ and $\sem{\Gamma \vdash M_2 : \tau'}$ are continuous.
+            \begin{align*}
+                & \sem{\Gamma \vdash \kw{pair}(M_1, M_2) : \tau * \tau'}\Bigl(\bigsqcup \rho\Bigr) \\
+                &\quad = \Bigl(\sem{\Gamma \vdash M_1 : \tau}\Bigl(\bigsqcup \rho\Bigr), \sem{\Gamma \vdash M_2 : \tau'}\Bigl(\bigsqcup \rho\Bigr)\Bigr) \\
+                &\quad = \Bigl(\bigsqcup \sem{\Gamma \vdash M_1 : \tau}(\rho), \bigsqcup \sem{\Gamma \vdash M_2 : \tau'}(\rho)\Bigr) \\
+                &\quad = \bigsqcup\, (\sem{\Gamma \vdash M_1 : \tau}(\rho), \sem{\Gamma \vdash M_2 : \tau'}(\rho)) \\
+                &\quad = \bigsqcup\, (\sem{\Gamma \vdash \kw{pair}(M_1, M_2) : \tau * \tau'}(\rho))
+            \end{align*}
+        \end{enumerate}
+    }
+
+    \item
+    State the soundness property for a denotational semantics of $\PCF_*$. \qmarks{2 marks}
+
+    \answer{
+        Soundness: $t \Downarrow_\gamma V \implies \sem{t} = \sem{V}$.
+    }
+
+    \item
+    Show that your denotational semantics of $\PCF_*$ is sound. You may use any standard results provided that you state them clearly. \qmarks{4 marks}
+
+    \answer{
+        The proof is based off the induction over $\Downarrow_\gamma$.
+
+        Case $\kw{pair}(M_1, M_2)$: i.e.\ $\sem{M_1} = \sem{V_1} \land \sem{M_2} = \sem{V_2} \implies \sem{\kw{pair}(M_1, M_2)} = \sem{\kw{pair}(V_1, V_2)}$.
+        \[
+            \sem{\kw{pair}(M_1, M_2)} = \sem{M_1} \times \sem{M_2} = \sem{V_1} \times \sem{V_2} = \sem{\kw{pair}(V_1, V_2)}
+        \]
+
+        Case $\kw{left}(M)$: assume $\sem{M} = \sem{\kw{pair}(V_1, V_2)}$. RTP: $\sem{\kw{left}(M)} = \sem{V_1}$.
+        \[
+            \sem{\kw{left}(M)} = \pi_1(\sem{M}) = fst (\sem{\kw{pair}(V_1, V_2)}) = \pi_1(\sem{V_1} \times \sem{V_2}) = \sem{V_1}
+        \]
+    }
+
+    \item
+    State the adequacy property for a denotational semantics of $\PCF_*$. \qmarks{2 marks}
+
+    \answer{
+        Adequacy: $\sem{t} = \sem{V} \implies t \Downarrow_\gamma V$.
+    }
+
+    \item
+    Establish whether or not your denotational semantics of $\PCF_*$ is adequate. You may use any standard results provided that you state them clearly. \qmarks{4 marks}
+
+    \answer{
+        Unsure. 
+    }
+\end{enumerate}
+\end{examquestion}
+
+%% ---------------------------------------------------------------- Q5
+\begin{examquestion}{2020}{9}{7}
+\begin{enumerate}
+    \item
+    \begin{enumerate}
+        \item
+        Define the notion of admissible subset of a domain and state Scott's fixed point induction principle. \qmarks{4 marks}
+
+        \answer{
+            An admissible subset is one that contains the least element and is chain closed.
+
+            Scott's fixed point induction says that if a subset is admissible, and is closed under some function $f$, the least pre-fixed point of $f$, $\fix(f)$, is in this subset.
+        }
+
+        \item
+        Let $(D, \sqsubseteq_D)$ and $(E, \sqsubseteq_E)$ be domains and let $f : D \to E$ and $g : E \to D$ be continuous functions.
+
+        Using Scott's fixed point induction principle prove
+        \begin{enumerate}[label=(\Alph*)]
+            \item
+            $\fix(f \circ g) \sqsubseteq_E f\bigl(\fix(g \circ f)\bigr)$
+
+            \item
+            $f\bigl(\fix(g \circ f)\bigr) \sqsubseteq_E \fix(f \circ g)$
+        \end{enumerate}
+        \qmarks{8 marks}
+
+        \answer{
+            Showing both is equivalent to saying $\fix(f \circ g) = f(\fix(g \circ f))$. We know $(f \circ g)(\fix(f \circ g)) \sqsubseteq \fix(f \circ g)$.
+            \begin{enumerate}[label=(\Alph*)]
+                \item
+                Let $S = \{\, e \in E \mid e \sqsubseteq f(\fix(g \circ f)) \,\}$. Clearly $\bot_E \in S$.
+
+                Consider a chain $e_1 \sqsubseteq e_2 \sqsubseteq \ldots$ in $S$. Since $E$ is a domain, $\exists \bigsqcup_{i \geq 0} e_i$. We need to show $\bigsqcup_{i \geq 0} e_i \sqsubseteq f(\fix(g \circ f))$. As $\forall i \geq 0.\ e_i \sqsubseteq f(\fix(g \circ f))$, it is an upper bound, thus true.
+
+                Show closed under $f \circ g$. Let $e \in S$ be arbitrary. Then, by monotonicity,
+                \begin{align*}
+                    (f \circ g)(e) &\sqsubseteq (f \circ g)(f(\fix(g \circ f))) \\
+                                   &\sqsubseteq f(\fix(g \circ f))
+                \end{align*}
+                Thus by Scott's fixed point induction, $\fix(f \circ g) \in S \implies \fix(f \circ g) \sqsubseteq f(\fix(g \circ f))$.
+
+                \item
+                Want to show $f(\fix(g \circ f)) \sqsubseteq_E \fix(f \circ g)$. Let $S = \{\, d \in D \mid f(d) \sqsubseteq \fix(f \circ g) \,\}$.
+                \[
+                    \bot_D \sqsubseteq g(\fix(f \circ g)) \implies f(\bot_D) \sqsubseteq (f \circ g)(\fix(f \circ g)) \sqsubseteq \fix(f \circ g)
+                \]
+                Consider a chain $d_1 \sqsubseteq d_2 \sqsubseteq \ldots$ in $S$, with least upper bound $\bigsqcup_{i \geq 0} d_i$. RTP: $f(\bigsqcup d_i) \sqsubseteq \fix(f \circ g)$.
+
+                $f(\bigsqcup d_i) = \bigsqcup f(d_i)$. We know $f(d_i) \sqsubseteq \fix(f \circ g)$ for all $i$, so this is true.
+
+                Show closed under $g \circ f$. $d \in S$ satisfies $f(d) \sqsubseteq \fix(f \circ g)$. To show $(g \circ f)(d)$ is in $S$, show $f((g \circ f)(d)) \sqsubseteq \fix(f \circ g)$:
+                \[
+                    (f \circ g)(f(d)) \sqsubseteq (f \circ g)(\fix(f \circ g)) \sqsubseteq \fix(f \circ g)
+                \]
+            \end{enumerate}
+        }
+    \end{enumerate}
+
+    \item
+    \begin{enumerate}
+        \item
+        Define the contextual-equivalence relation $P_1 \ctxeq P_2 : \tau$ for pairs of closed PCF expressions $P_1, P_2$ and a PCF type $\tau$. \qmarks{2 marks}
+
+        \answer{
+            $P_1 \ctxeq P_2 : \tau$ if for all evaluation contexts $\cdot \vdash_{\cdot, \tau} C : \gamma$, $\gamma \in \{\nat, \bool\}$, we have that $\forall V \in \PCF_\tau$,
+            \[
+                C[P_1] \Downarrow_\gamma V \iff C[P_2] \Downarrow_\gamma V.
+            \]
+        }
+
+        \item
+        Prove or disprove the following statement.
+
+        For every pair of PCF types $\sigma, \tau$ and every pair of closed PCF expressions $M$ of type $\sigma \to \tau$ and $N$ of type $\tau \to \sigma$,
+        \[
+            \kw{fix}\bigl(\kw{fn}\ y : \tau.\ M(N(y))\bigr) \ctxeq M\bigl(\kw{fix}\bigl(\kw{fn}\ x : \sigma.\ N(M(x))\bigr)\bigr) : \tau \tag*{[6 marks]}
+        \]
+
+        \answer{
+            $M : \sigma \to \tau$, $N : \tau \to \sigma$. We consider that, by our classical proofs of PCF, semantic equality implies contextual equality, so it remains to show the PCF terms on either side of the equality have equal denotations. 
+
+            We note then that
+            \[
+                \sem{\kw{fix}(\kw{fn}\ y : \tau.\ M(N(y)))} = \fix(\lambda y \in \sem{\tau}.\ \sem{M}(\sem{N}(y)))
+            \]
+            and correspondingly for the other side.
+
+            Given the denotations $\sem{M}, \sem{N}$ are continuous and $\sem{\tau}, \sem{\sigma}$ are domains, by (a)(ii), they have equal denotation. True then.
+        }
+    \end{enumerate}
+\end{enumerate}
+\end{examquestion}
+
+%% ---------------------------------------------------------------- Q6
+\begin{examquestion}{2021}{9}{7}
+Say whether the following statements are true or false with justification. You may use standard results provided that you state them clearly.
+\begin{enumerate}
+    \item
+    For all PCF types $\tau$ and terms $M \in \PCF_\tau$, if $\sem{M} = \bot_{\sem{\tau}}$ then $M \ctxeq \Omega_\tau : \tau$. \qmarks{4 marks}
+
+    \answer{
+        Would it be the case that $\sem{M} = \sem{\Omega_\tau}$?
+        \begin{align*}
+            \sem{\Omega_\tau} &= \sem{\kw{fix}(\kw{fn}\, x : \tau.\ x)} \\
+                              &= \fix(\lambda x \in \sem{\tau}.\ x) \\
+                              &= \bot
+        \end{align*}
+        This is the least fixed point of the identity: $\mathit{id}\, \bot \sqsubseteq \bot$ is true, so since we know equal denotations imply contextual equality, we are done. 
+    }
+
+    \item
+    For all PCF types $\tau$ and terms $M \in \PCF_\tau$, if $\sem{M} = \bot_{\sem{\tau}}$ then $M \not\Downarrow_\tau$. \qmarks{4 marks}
+
+    \answer{
+        This fails for function types: $\kw{fn}\, x : \tau.\ \Omega_\tau$, since this itself is already a value and its denotation is the $\bot$.
+    }
+
+    \item
+    For all PCF types $\tau$ and terms $M \in \PCF_\tau$, if $M \ctxeq \Omega_\tau : \tau$ then $M \not\Downarrow_\tau$. \qmarks{4 marks}
+
+    \answer{
+        Again, this fails for function types, $\kw{fn}\, x : \tau.\ \Omega_\tau$
+    }
+
+    \item
+    For all PCF types $\tau$ and terms $M \in \PCF_\tau$, if $M \not\Downarrow_\tau$ then $M \ctxeq \Omega_\tau : \tau$.
+
+    [\emph{Hint:} Recall the extensionality properties of contextual equivalence.] \qmarks{4 marks}
+
+    \answer{
+        If $\tau$ is a ground type, e.g.\ $\nat$, then $M \Uparrow_{\nat}$. We want to show $M \ctxeq \Omega$. By extensionality, this is equivalent to showing $M \Downarrow_\gamma V \iff \Omega \Downarrow_\gamma V$, and since $M \Uparrow_\gamma$, and $\Omega$ too.
+
+        If $\tau$ is a function type $\tau \to \tau'$, it is equivalent to show, by extensionality, that $\forall t \in \PCF_\tau$,
+        \[
+            M\, t \ctxeq \Omega\, t : \tau'
+        \]
+
+        We know that M diverges (unsure how to continue)
+    }
+
+    \item
+    For all PCF types $\tau$ and terms $M \in \PCF_\tau$, if $M \ctxeq \Omega_\tau : \tau$ then $\sem{M} = \bot_{\sem{\tau}}$.
+
+    [\emph{Hint:} Recall the parallel-or test functions.] \qmarks{4 marks}
+
+    \answer{
+        Unsure
+    }
+\end{enumerate}
+\end{examquestion}
+
+%% ---------------------------------------------------------------- Q7
+\begin{examquestion}{2026}{9}{6}
+\begin{enumerate}
+    \item
+    Define \emph{adequacy} and \emph{full abstraction} for a semantics of PCF. \qmarks{4 marks}
+
+    \answer{
+        Adequacy is defined as: for all $t, V \in \sem{\tau}$ where $\tau \in \{\bool, \nat\}$, we have that
+        \[
+            \sem{t} = \sem{V} \implies t \Downarrow_\tau V.
+        \]
+        Full abstraction is that $\forall t, t' \in \PCF_\tau$,
+        \[
+            \Gamma \vdash t \ctxeq t' : \tau \implies \sem{t} = \sem{t'} \in \tau.
+        \]
+    }
+
+    \item
+    Consider the flat domains $D = \mathbb{B}_\bot$ and $D = \mathbb{N}_\bot$. Show that the equality function $\mathrm{eq}_D : D \times D \to \mathbb{B}_\bot$ determined by
+    \[
+        \mathrm{eq}_D\ x\ y =
+        \begin{cases}
+            \bot,           & \text{if } x = \bot \text{ or } y = \bot \\
+            \mathrm{true},  & \text{if } x \neq \bot,\ y \neq \bot \text{ and } x = y \\
+            \mathrm{false}, & \text{if } x \neq \bot,\ y \neq \bot \text{ and } x \neq y
+        \end{cases}
+    \]
+    is definable in PCF by exhibiting terms $\mathsf{eq}_{\mathsf{bool}}$ and $\mathsf{eq}_{\mathsf{nat}}$ with denotation $\sem{\mathsf{eq}_{\mathsf{bool}}} = \mathrm{eq}_{\mathbb{B}_\bot}$ and $\sem{\mathsf{eq}_{\mathsf{nat}}} = \mathrm{eq}_{\mathbb{N}_\bot}$. Justify your answer. \qmarks{5 marks}
+
+    \answer{
+        \[
+            \begin{array}{rcl}
+                \mathsf{eq}_{\mathsf{bool}} & = & \kw{fn}\, x : \bool.\ \kw{fn}\, y : \bool. \\
+                                            &   & \qquad \kw{if}\ x\ \kw{then}\ (\kw{if}\ y\ \kw{then}\ \kw{true}\ \kw{else}\ \kw{false}) \\
+                                            &   & \qquad \kw{else}\ (\kw{if}\ y\ \kw{then}\ \kw{false}\ \kw{else}\ \kw{true}) \\[2ex]
+                \mathsf{eq}_{\mathsf{nat}}  & = & \kw{fix}(\kw{fn}\, f : \nat \to \nat \to \bool.\ \kw{fn}\, x : \nat.\ \kw{fn}\, y : \nat. \\
+                                            &   & \qquad \kw{if}\ \kw{zero}\, x\ \kw{then}\ (\kw{if}\ \kw{zero}\, y\ \kw{then}\ \kw{true}\ \kw{else}\ \kw{false}) \\
+                                            &   & \qquad \kw{else}\ \kw{if}\ \kw{zero}\, y\ \kw{then}\ \kw{false}\ \kw{else}\ f\, (\kw{pred}\, x)\, (\kw{pred}\, y))
+            \end{array}
+        \]
+    }
+
+    \item
+    Consider the \emph{parallel conditional} operations for $D = \mathbb{B}_\bot$ and for $D = \mathbb{N}_\bot$:
+    \[
+        \mathrm{pif}_D : \mathbb{B}_\bot \times D \times D \to D
+    \]
+    These are the unique continuous functions determined by the equations
+    \[
+        \mathrm{pif}_D\ \mathrm{true}\ x\ y = x
+        \qquad
+        \mathrm{pif}_D\ \mathrm{false}\ x\ y = y
+        \qquad
+        \mathrm{pif}_D\ \bot\ x\ x = x
+    \]
+    \begin{enumerate}
+        \item
+        What is the value of $\mathrm{pif}_D\ \bot\ x\ y$ for $x \neq y$? Justify your answer. \qmarks{5 marks}
+
+        \answer{
+            If $x \neq y$, $\mathrm{pif}_D\ \bot\ x\ y = \bot$.
+
+            We note that $\mathrm{pif}_D$ is continuous, thus monotone:
+            \[
+                (d_1, d_2, d_3) \sqsubseteq (d_1', d_2', d_3') \implies \mathrm{pif}_D(d_1, d_2, d_3) \sqsubseteq \mathrm{pif}_D(d_1', d_2', d_3')
+            \]
+            Then,
+            \begin{align*}
+                \mathrm{pif}_D\ \bot\ x\ y &\sqsubseteq \mathrm{pif}_D\ \mathrm{true}\ x\ y = x \\
+                \mathrm{pif}_D\ \bot\ x\ y &\sqsubseteq \mathrm{pif}_D\ \mathrm{false}\ x\ y = y
+            \end{align*}
+            so it must be $\bot$.
+        }
+
+        \item
+        Prove that $\mathrm{pif}_{\mathbb{B}_\bot}$ is not definable in PCF. You may use the theorem that the \emph{parallel or} operation $\mathrm{por} : \mathbb{B}_\bot \times \mathbb{B}_\bot \to \mathbb{B}_\bot$ is not definable. \qmarks{3 marks}
+
+        \answer{
+            Suppose $\mathrm{pif}_{\mathbb{B}_\bot}$ is definable. Then we can use it to define $\mathrm{por}$ in the following way:
+            \[
+                \begin{array}{rcl}
+                    \mathrm{por} & = & \lambda x \in \mathbb{B}_\bot.\ \lambda y \in \mathbb{B}_\bot.\ \mathrm{pif}_D\ \bot\ (\mathrm{pif}\ x\ \mathrm{true}\ (\mathrm{pif}\ y\ y\ \mathrm{false})) \\
+                                 &   & \qquad (\mathrm{pif}\ y\ \mathrm{true}\ (\mathrm{pif}\ x\ x\ \mathrm{false}))
+                \end{array}
+            \]
+            \[
+                \begin{array}{c|ccc}
+                    x \backslash y & \mathrm{true} & \mathrm{false} & \bot \\
+                    \hline
+                    \mathrm{true}  & \mathrm{true} & \mathrm{true}  & \mathrm{true} \\
+                    \mathrm{false} & \mathrm{true} & \mathrm{false} & \bot \\
+                    \bot           & \mathrm{true} & \bot           & \bot
+                \end{array}
+            \]
+
+            Thus, $\mathrm{pif}_{\mathbb{B}_\bot}$ is not definable in PCF.
+        }
+
+        \item
+        Prove that $\mathrm{pif}_{\mathbb{N}_\bot}$ is not definable in PCF. \qmarks{3 marks}
+
+        \answer{
+            Suppose it is. We can clearly define the function
+            \[
+                f(x) = \begin{cases}
+                    \bot, & x = \bot \\
+                    0, & x = \mathrm{true} \\
+                    1, & x = \mathrm{false}
+                \end{cases}
+            \]
+            Then we define
+            \[
+                \mathrm{pif}_{\mathbb{B}_\bot}\ x\ y\ z \defeq \mathrm{pif}_{\mathbb{N}_\bot}\ x\ f(y)\ f(z)
+            \]
+        }
+    \end{enumerate}
+\end{enumerate}
+\end{examquestion}
+
+\end{document}
