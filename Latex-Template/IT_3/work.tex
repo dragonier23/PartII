@@ -1,0 +1,132 @@
+% Include the per-supervision info file.
+\input{./infofile.tex}
+
+\documentclass[10pt,\jkfside,a4paper]{article}
+
+% Pull in the template, configured as above.
+\input{../template/template.tex}
+
+% If you have any additional \usepackage commands, or other
+% macros or directives, put them here.  Remember not to edit
+% files in the template directory because any changes will
+% be overwritten when template updates are issued.
+\usepackage[breakable]{tcolorbox}
+
+\newcommand{\answer}[1]{
+    \begin{tcolorbox}[colframe=black, colback=white, sharp corners, boxrule=0.2mm, breakable]
+        #1
+    \end{tcolorbox}
+}
+
+% Question-type tag, e.g. \qtype{U}
+\newcommand{\qtype}[1]{\textbf{[#1]}~}
+
+\begin{document}
+
+% Your work here.
+% See example_sv/example.tex for LaTeX examples.
+
+\begin{enumerate}
+    \item
+    \qtype{U}
+    Define joint entropy, conditional entropy and mutual information and show how they are related. Why is mutual information so important in Information Theory?
+
+    \answer{
+    }
+
+    \item
+    \qtype{S}
+    Consider two independent integer-valued random variables, $X$ and $Y$. Variable $X$ takes on only the values of the eight integers $\{1, 2, \ldots, 8\}$ and does so with uniform probability. Variable $Y$ may take the value of any positive integer $k$, with probabilities $P\{Y = k\} = 2^{-k}$, $k = 1, 2, 3, \ldots$
+    \begin{enumerate}[label=\alph*)]
+        \item
+        Which random variable has greater uncertainty? Calculate both entropies $H(X)$ and $H(Y)$.
+
+        \item
+        What is the joint entropy $H(X, Y)$ of these random variables, and what is their mutual information $I(X; Y)$?
+    \end{enumerate}
+
+    \answer{
+    }
+
+    \item
+    \qtype{U}
+    In the proof of the noisy channel theorem, we created a code randomly and then used a `typical set decoder' for it. In practice we would never do this so why do we do so in the proof, and why would the conclusions have any validity on a real code?
+
+    \answer{
+    }
+
+    \item
+    \qtype{S}
+    There are three regions of interest with the noisy channel theorem: the first represents error-free communication rates, the second error-bounded communication rates and the third unachievable communication rates. Explain why the second region would ever be of interest.
+
+    \answer{
+    }
+
+    \item
+    \qtype{S}
+    $Y$ and $Z$ are two continuous random variables. $Y$ has an exponential probability density distribution $p(x)$ over $x \in [0, \infty]$: $p(x) = e^{-x}$. $Z$ has a uniform probability density distribution: $p(x) = 1/\alpha$ for $x \in [0, \alpha]$, else $p(x) = 0$. Calculate the differential entropies $h(Y)$ and $h(Z)$ for these two continuous random variables, and find the value of $\alpha$ for which these differential entropies are the same. Sketch these distributions.
+
+    \answer{
+    }
+
+    \item
+    \qtype{C}
+    Consider a binary symmetric channel with error probability $p$ that any bit may be flipped. Two possible error-correcting coding schemes are available: Hamming, or simple repetition.
+    \begin{enumerate}[label=\alph*)]
+        \item
+        Without any error-correcting coding scheme in place, state all the conditions that would maximise the channel capacity. Include conditions on the error probability $p$ and also on the probability distribution of the binary source input symbols.
+
+        \item
+        If a (7/4) Hamming code is used to deliver error correction for up to one flipped bit in any block of seven bits, provide an expression for the residual error probability $P_e$ that such a scheme would fail.
+
+        \item
+        If repetition were used to try to achieve error correction by repeating every message an odd number of times $N = 2m + 1$, for some integer $m$ followed by majority voting, provide an expression for the residual error probability $P_e$ that the repetition scheme would fail.
+    \end{enumerate}
+
+    \answer{
+    }
+
+    \item
+    \qtype{U}
+    Contrast discrete and differential entropy. Prove that a Normal distribution maximises differential entropy for a given variance.
+
+    \answer{
+    }
+
+    \item
+    \qtype{S}
+    Consider a noisy continuous communication channel of bandwidth $W = \SI{1}{\mega\hertz}$, which is perturbed by additive white Gaussian noise whose total spectral power is $N_0 W = 1$. Continuous signals are transmitted across such a channel, with average transmitted power $P = 1{,}000$. Give a numerical estimate for the channel capacity, in bits per second, of this noisy channel. Then, for a channel having the same bandwidth $W$ but whose signal-to-noise ratio $P/N_0 W$ is four times better, repeat your numerical estimate of capacity in bits per second.
+
+    \answer{
+    }
+
+    \item
+    \qtype{S}
+    Consider a Gaussian channel. Are there any limits to the capacity of the channel if we increase
+    \begin{enumerate}[label=\alph*)]
+        \item
+        the signal to noise ratio?
+
+        \item
+        the bandwidth of the signal?
+    \end{enumerate}
+
+    \answer{
+    }
+
+    \item
+    \qtype{U}
+    Explain what is meant by the Kullback--Leibler divergence, and why it is a divergence and not a distance.
+
+    \answer{
+    }
+
+    \item
+    \qtype{U}
+    What is meant by forward and reverse KLD in machine learning?
+
+    \answer{
+    }
+\end{enumerate}
+
+\end{document}
