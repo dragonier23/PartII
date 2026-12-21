@@ -130,7 +130,54 @@ class HMMClassifier(BaseUnsupervisedClassifier):
         """
         # TODO(Model 1): implement log-space forward/backward inference and
         # accumulate the expected start, transition, and emission counts.
-        raise NotImplementedError
+        N = self.num_states
+        M = self.num_obs
+        A = self.transition_prob[1:, 1:]
+
+        start_state_counts = torch.full((N,), initial_value, dtype=torch.float64)
+        transition_counts = torch.full((N, N), initial_value, dtype=torch.float64)
+        emission_counts = torch.full((N, M), initial_value, dtype=torch.float64)
+
+        for input_ids in inputs: 
+            a = self.forward_baum_welch(input_ids)
+            b = self.backward_baum_welch(input_ids)
+            log_prob_sentence = torch.logsumexp(a[-1], dim=0)
+
+            g = torch.exp(a + b - log_prob_sentence)
+
+            for t in range(len(input_ids) - 1): 
+                s = a[t][:, None] + A + (b[t+1] + self.emission_prob[:, input_ids[t+1]])[None, :] - log_prob_sentence
+                transition_counts += torch.exp(s)
+
+            start_state_counts += g[0]
+            obs = torch.tensor(input_ids, dtype=torch.long)
+            emission_counts.index_add_(1, obs, g.T.double())
+
+        return start_state_counts.log(), transition_counts.log(), emission_counts.log()
+
+    def forward_baum_welch(self, input_ids: List[int]) -> Tensor: 
+        a = [] 
+        
+        start_probs = self.transition_prob[0, 1:]
+        A = self.transition_prob[1:, 1:]
+        a.append(start_probs + self.emission_prob[:, input_ids[0]])
+
+        for obs in input_ids[1:]: 
+            probs = a[-1][:, None] + A 
+            tmp = torch.logsumexp(probs, dim=0)
+            a.append(tmp + self.emission_prob[:, obs]) 
+        return torch.stack(a)
+
+    def backward_baum_welch(self, input_ids: List[int]) -> Tensor: 
+        b = [torch.zeros(self.num_states)]
+
+        A = self.transition_prob[1:, 1:]
+
+        for obs in input_ids[:0:-1]:
+            probs = b[-1] + A + self.emission_prob[:, obs]
+            b.append(torch.logsumexp(probs, dim=1))
+
+        return torch.stack(b[::-1])
 
     def train_mle(self, inputs: Dataset) -> None:
         """Supervised training by MLE
@@ -189,6 +236,14 @@ class HMMClassifier(BaseUnsupervisedClassifier):
         self.emission_prob = self._normalize_log(self.emission_prob)
         self.log_scale = True
 
+    def random_init_log(self): 
+        self.reset() 
+        self.log_scale = True 
+        self.transition_prob = torch.rand_like(self.transition_prob).log()
+        self.transition_prob[:, 0] = float('-inf')
+        self.emission_prob = torch.rand_like(self.emission_prob).log()
+        self._normalize_probabilities()
+
     def train_EM_log(
         self,
         inputs: Dataset,
@@ -205,7 +260,19 @@ class HMMClassifier(BaseUnsupervisedClassifier):
             continue_training: whether to continue training from existing parameters
         """
         # TODO(Model 1): implement standard EM in log space.
-        raise NotImplementedError
+        if not continue_training: 
+            self.random_init_log()
+        assert self.log_scale
+
+        logger.info("Running EM log")
+        sentences = list(inputs["input_ids"])
+        for i in tqdm(range(num_iter), "EM log training"):
+            start_probs, transition_probs, emission_probs = self.baum_welch(sentences, self.epsilon)
+            self.transition_prob[0, 1:] = start_probs
+            self.transition_prob[1:, 1:] = transition_probs
+            self.emission_prob[:] = emission_probs
+            self._normalize_probabilities()
+
 
     def train_EM_hard_log(
         self,
@@ -222,7 +289,31 @@ class HMMClassifier(BaseUnsupervisedClassifier):
             continue_training: whether to continue training from existing parameters
         """
         # TODO(Model 1): implement hard/Viterbi EM in log space.
-        raise NotImplementedError
+        if not continue_training: 
+            self.random_init_log()
+        assert self.log_scale
+
+        logger.info("Running Hard EM log")
+        N, M = self.num_states, self.num_obs
+        one = torch.tensor(1.0, dtype=torch.float64)
+
+        sentences = list(inputs["input_ids"])
+        for i in tqdm(range(num_iter), "EM log training"):
+            start_count = torch.zeros(N, dtype=torch.float64)
+            transition_counts = torch.zeros((N, N), dtype=torch.float64)
+            emission_counts = torch.zeros((N, M), dtype=torch.float64)
+
+            for sentence in sentences:
+                best = torch.tensor(self.viterbi_log(sentence))
+                obs = torch.tensor(sentence)
+                start_count[best[0]] += 1
+                transition_counts.index_put_((best[:-1], best[1:]), one, accumulate=True)
+                emission_counts.index_put_((best, obs), one, accumulate=True)        
+        
+            self.transition_prob[0, 1:] = (start_count + self.epsilon).log()
+            self.transition_prob[1:, 1:] = (transition_counts + self.epsilon).log()
+            self.emission_prob[:] = (emission_counts + self.epsilon).log()
+            self._normalize_probabilities()
 
     def train_sEM(
         self,
@@ -243,7 +334,37 @@ class HMMClassifier(BaseUnsupervisedClassifier):
             continue_training: whether to continue training from existing parameters
         """
         # TODO(Model 1): implement stepwise/online EM in log space.
-        raise NotImplementedError
+        if not continue_training: 
+            self.random_init_log()
+            self.running_counts = None
+        assert self.log_scale
+        
+        logger.info("Running Stepwise EM log")
+        sentences = list(inputs["input_ids"])
+        for _ in tqdm(range(num_iter), "Stepwise EM training"):
+            order = torch.randperm(len(sentences)).tolist()  # we need to shuffle every epoch
+            for i in range(0, len(order), batch_size):
+                batch = [sentences[j] for j in order[i : i + batch_size]]
+
+                new_counts = self.baum_welch(batch, self.epsilon)
+
+                # running = (1 - eta) * running + eta * new, in log space
+                if self.running_counts is None:
+                    self.running_counts = new_counts
+                else:
+                    eta = torch.tensor(eta_fn(self.cnt), dtype=torch.float64)
+                    self.running_counts = tuple(
+                        torch.logaddexp(torch.log(1 - eta) + old, torch.log(eta) + new)
+                        for old, new in zip(self.running_counts, new_counts)
+                    )
+                self.cnt += 1
+
+                # M-step from the running counts
+                start_count, transition_counts, emission_counts = self.running_counts
+                self.transition_prob[0, 1:] = start_count
+                self.transition_prob[1:, 1:] = transition_counts
+                self.emission_prob[:] = emission_counts
+                self._normalize_probabilities()
 
     def viterbi(self, input_ids):
         """Run Viterbi decoding with probability-space HMM parameters.
@@ -253,9 +374,33 @@ class HMMClassifier(BaseUnsupervisedClassifier):
         not been retained.
         """
         assert not self.log_scale
-        # TODO(Model 1): implement Viterbi initialisation, recurrence, and
-        # backtracking. Return one zero-based state id per observation.
-        raise NotImplementedError
+        start_probs = self.transition_prob[0, 1:]
+        A = self.transition_prob[1:, 1:]
+ 
+        # forward pass 
+        delta = [[start_probs[j] * self.emission_prob[j][input_ids[0]] for j in range(self.num_states)]]
+        prev = [] # this will be an array of num_states x Timesteps, specifying the best way to get to this thing
+ 
+        for obs in input_ids[1:]: 
+            tmp_prev = [] 
+            tmp_delta = []
+            for j in range(self.num_states):
+                best_prob = float('-inf')
+                best = None
+                for i, prev_prob in enumerate(delta[-1]):
+                    prob = prev_prob * A[i][j]
+                    if prob > best_prob: 
+                        best_prob = prob
+                        best = i
+                tmp_prev.append(best)
+                tmp_delta.append(best_prob * self.emission_prob[j][obs])
+            delta.append(tmp_delta)
+            prev.append(tmp_prev)
+ 
+        res = [max(range(self.num_states), key=lambda s: delta[-1][s])]
+        for i in range(len(prev) -1, -1, -1): 
+            res.append(prev[i][res[-1]])
+        return list(reversed(res))
 
     def viterbi_log(self, input_ids):
         """Run Viterbi decoding with log-space HMM parameters.
@@ -265,7 +410,19 @@ class HMMClassifier(BaseUnsupervisedClassifier):
         not been retained.
         """
         assert self.log_scale
-        # TODO(Model 1): implement log-space Viterbi initialisation,
-        # recurrence, and backtracking. Return one zero-based state id per
-        # observation.
-        raise NotImplementedError
+        start_probs = self.transition_prob[0, 1:]
+        A = self.transition_prob[1:, 1:]
+ 
+        # forward pass 
+        delta = start_probs + self.emission_prob[:, input_ids[0]]
+        prev = []
+        for obs in input_ids[1:]: 
+            probs = delta[:, None] + A  # 2d array for the prob of each of the next points
+            delta, best_prev = probs.max(dim=0)
+            delta = delta + self.emission_prob[:, obs]
+            prev.append(best_prev)
+ 
+        res = [int(delta.argmax())]
+        for i in range(len(prev) -1, -1, -1): 
+            res.append(int(prev[i][res[-1]]))
+        return list(reversed(res))

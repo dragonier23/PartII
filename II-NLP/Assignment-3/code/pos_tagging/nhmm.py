@@ -36,7 +36,30 @@ class NeuralHMMClassifier(BaseUnsupervisedClassifier):
         # transition, and emission distributions described by Tran et al. (2016),
         # then construct the optimiser. Implement only the base Section 4
         # model: do not add convolutional or LSTM layers.
-        raise NotImplementedError
+        # in general, we need: the neural net representing the transition, 
+        self.reset() 
+
+    def reset(self): 
+        self.emission_net = nn.Sequential(
+            nn.Embedding(self.num_states, self.hidden_dim),
+            nn.ReLU(),
+            nn.Linear(self.hidden_dim, self.num_obs),
+        )
+        nn.init.normal_(self.emission_net[2].weight)  # We initialise the word embeddings with a random value between 0 and 1 per the paper
+
+        self.transition_net = nn.Sequential(
+            nn.Embedding(1, self.hidden_dim),
+            nn.Linear(self.hidden_dim, self.num_states * self.num_states),
+        )
+        self.start_net = nn.Sequential(
+            nn.Embedding(1, self.hidden_dim),
+            nn.Linear(self.hidden_dim, self.num_states),
+        )
+
+        self.network = nn.ModuleList(
+            [self.emission_net, self.transition_net, self.start_net]
+        ).to(self.device)
+        self.optimizer = torch.optim.Adam(self.network.parameters())
 
     @staticmethod
     def _log_normalize(log_matrix):
@@ -59,7 +82,37 @@ class NeuralHMMClassifier(BaseUnsupervisedClassifier):
     def get_probabilities(self) -> Tuple[Tensor, Tensor, Tensor]:
         # TODO(Model 2): return log-normalised start, transition, and emission
         # probabilities with shapes (N,), (N, N), and (N, M).
-        raise NotImplementedError
+        # With this, we effectively convert the neural net outputs into plain matrices whichw we already know how to work with. 
+        N = self.num_states
+        all_states = torch.arange(N, device=self.device)
+        query_id = torch.zeros(1, dtype=torch.long, device=self.device)
+
+        emission = self.emission_net(all_states) 
+        transition = self.transition_net(query_id).view(N, N)
+        start = self.start_net(query_id).view(N) 
+
+        return (
+            torch.log_softmax(start, dim=-1),
+            torch.log_softmax(transition, dim=-1),
+            torch.log_softmax(emission, dim=-1),
+        )
+
+    def log_likelihood(self, input_ids: Tensor, lengths: Tensor) -> Tensor:
+        start, transition, emission = self.get_probabilities()
+        batch_size, max_length = input_ids.shape
+        words = emission.T[input_ids]  # gets us a matrix representing the probability of each state, for each word in each sentence in the batch size (batch_size, max_length, num_states)
+
+        A = [start + words[:, 0]] # this will be an array, where each of the elements is an tensor of length batch_size, and each of the elements is itself a tensor of size N 
+        for t in range(1, max_length):
+            scores = A[-1][:, :, None] + transition
+            log_prob = torch.logsumexp(scores, dim=1) + words[:, t]
+            A.append(log_prob)
+        A = torch.stack(A, dim=1)  # (B, T, N)
+
+        # handle the padding
+        rows = torch.arange(batch_size, device=input_ids.device)
+        last = A[rows, lengths.long() - 1]
+        return torch.logsumexp(last, dim=-1)
 
     def train(
         self,
@@ -82,7 +135,32 @@ class NeuralHMMClassifier(BaseUnsupervisedClassifier):
         # TODO(Model 2): implement mini-batch maximum-likelihood training using
         # the log-space forward algorithm. Use `lengths` so padded positions do
         # not contribute to a sequence's likelihood.
-        raise NotImplementedError
+        if not continue_training:
+            self.reset()
+
+        logger.info("Training neural HMM")
+        loader = DataLoader(
+            inputs,
+            batch_size=self.batch_size,
+            shuffle=True,
+            collate_fn=self.collate_batch,
+        )
+        for epoch in range(epochs):
+            total = 0.0
+            for input_ids, lengths in tqdm(loader, f"NHMM epoch {epoch + 1}/{epochs}"):
+                previous = None
+                for _ in range(self.num_inner_loop_updates):
+                    loss = -self.log_likelihood(input_ids, lengths).mean()
+                    # stop early if the likelihood has converged
+                    if previous is not None and abs(loss.item() - previous) < 1e-4 * previous:
+                        break
+                    previous = loss.item()
+                    self.optimizer.zero_grad()
+                    loss.backward()
+                    nn.utils.clip_grad_norm_(self.network.parameters(), 5.0)
+                    self.optimizer.step()
+                total += loss.item() * len(lengths)
+            logger.info(f"Epoch {epoch + 1}: mean loss {total / len(inputs):.3f}")
 
     def get_probabilities_for_eval(self):
         (
@@ -105,7 +183,19 @@ class NeuralHMMClassifier(BaseUnsupervisedClassifier):
     def viterbi_log(self, input_ids, start_probs, transition_probs, emission_probs):
         """Run Viterbi algorithm with log-scale probabilities"""
         # TODO(Model 2): implement log-space Viterbi decoding and backtracking.
-        raise NotImplementedError
+        # forward pass 
+        delta = start_probs + emission_probs[:, input_ids[0]]
+        prev = []
+        for obs in input_ids[1:]: 
+            probs = delta[:, None] + transition_probs  # 2d array for the prob of each of the next points
+            delta, best_prev = probs.max(dim=0)
+            delta = delta + emission_probs[:, obs]
+            prev.append(best_prev)
+ 
+        res = [int(delta.argmax())]
+        for i in range(len(prev) -1, -1, -1): 
+            res.append(int(prev[i][res[-1]]))
+        return list(reversed(res))
 
 
 class ChiuRushNeuralHMMClassifier(NeuralHMMClassifier):

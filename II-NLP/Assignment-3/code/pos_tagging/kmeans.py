@@ -63,7 +63,10 @@ class KmeansPipeline:
             # TODO(Model 4): load BERT-base-uncased, align subword tokens back
             # to PTB words, pool and normalise their contextual embeddings, and
             # save the per-sentence arrays to `embedding_save_path`.
-            raise NotImplementedError
+            self.all_embeddings = self.embed_sentences(model_for_embeddings, layer_for_embeddings, batch_size=32)
+            with open(embedding_save_path, "wb") as f: 
+                pickle.dump(self.all_embeddings, f)
+            logger.info(f"Word embeddings saved to {embedding_save_path}")
 
         else:
             logger.info(f"Loading word embeddings from {word_embedding_path}...")
@@ -73,6 +76,39 @@ class KmeansPipeline:
 
         self.lengths = [s.shape[0] for s in self.all_embeddings]
         self.all_embeddings = np.concatenate(self.all_embeddings, axis=0)
+
+    def embed_sentences(self, model_name: str, layer: str, batch_size: int) -> List[np.ndarray]: 
+        tokenizer = BertTokenizerFast.from_pretrained(model_name)
+        model = BertModel.from_pretrained(model_name).to("cpu")
+        model.eval()
+
+        layer_no = model.config.num_hidden_layers
+        layer_index = {"first": 1, "middle": layer_no // 2, "last": layer_no}[layer]
+
+        sentences = list(self.dataset_splits["train"]["form"])
+        embeddings = []
+
+        for start in tqdm(range(0, len(sentences), batch_size), "Embedding Sentences"):
+            batch = sentences[start:start+batch_size]
+            encoded = tokenizer(batch, is_split_into_words=True, padding=True, return_tensors="pt").to("cpu")
+            with torch.no_grad(): 
+                output = model(**encoded, output_hidden_states=True)
+            hidden = output.hidden_states[layer_index].cpu()  #hidden basically specifies the tokens that we have 
+
+            for i in range(len(batch)):
+                # basically because we work in these batches, i allows us to index into out encoded, while index gives us the more general sentences index which we are working with. 
+                word_ids = encoded.word_ids(i)
+
+                word_fragments = [fragment_index for fragment_index, fragment_owner in enumerate(word_ids) if fragment_owner is not None]
+                word_fragment_owners = torch.tensor([word_ids[i] for i in word_fragments])
+
+                sentence_embeddings = torch.zeros(len(batch[i]), hidden.shape[-1])
+                sentence_embeddings.index_add_(0, word_fragment_owners, hidden[i, word_fragments])
+                subpiece_no = torch.bincount(word_fragment_owners, minlength=len(batch[i]))
+                sentence_embeddings = sentence_embeddings / subpiece_no[:, None]
+
+                embeddings.append(F.normalize(sentence_embeddings, dim=-1).numpy())
+        return embeddings
 
     def _load_dataset(
         self, tag_name: str, subset: Optional[int] = None
@@ -119,7 +155,13 @@ class KmeansPipeline:
         # TODO(Model 4): cluster all word embeddings into one cluster per POS
         # tag, using a fixed random state for reproducibility, then split the
         # flat predictions back into sentences.
-        raise NotImplementedError
+        
+        centroid, labels, _ =  k_means(self.all_embeddings, n_clusters=len(self.tag_mapping), max_iter=max_iter, random_state=42)
+
+        ends = np.cumsum(self.lengths)
+        pred_tags = [tags.tolist() for tags in np.split(labels, ends[:-1])]
+        return pred_tags, centroid
+
 
     def run_kmeans(self) -> None:
         """Run the K-means clustering pipeline."""

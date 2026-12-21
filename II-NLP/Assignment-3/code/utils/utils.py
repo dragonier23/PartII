@@ -56,14 +56,38 @@ def kl_divergence(P, Q):
 def viterbi(observations, num_states, transition_prob, emission_prob):
     """Decode the most likely hidden-state sequence with NumPy arrays.
 
-    This small standalone version is retained because Assignment 03, page 3,
-    explicitly lists ``utils.py`` as one of the Viterbi exercises. Implement
-    it from scratch: the partial implementation in the previous skeleton was
-    a buggy placeholder and has intentionally not been retained.
+    We assume that transition_prob is a 2d array, of n+1 states by n+1 states 
+    We further assume emission_prob is a 2d array of n states, and m possible observations
+
     """
-    # TODO(Model 1): implement Viterbi initialisation, recurrence, and
-    # backtracking. Return one zero-based state id per observation.
-    raise NotImplementedError
+    # the aim of viberti, again is to extract the highest probability path. 
+    start_probs = transition_prob[0][1:]
+    A = [row[1:] for row in transition_prob[1:]]
+
+    # forward pass 
+    delta = [[start_probs[j] * emission_prob[j][observations[0]] for j in range(num_states)]] # this will be an array of num_states x timesteps, and is the prob of getting to this state by the best possible way 
+    prev = [] # this will be an array of num_states x Timesteps, specifying the best way to get to this thing
+
+    for obs in observations[1:]: 
+        tmp_prev = [] 
+        tmp_delta = []
+        for j in range(num_states):
+            best_prob = float('-inf')
+            best = None
+            for i, prev_prob in enumerate(delta[-1]):
+                prob = prev_prob * A[i][j]
+                if prob > best_prob: 
+                    best_prob = prob
+                    best = i
+            tmp_prev.append(best)
+            tmp_delta.append(best_prob * emission_prob[j][obs])
+        delta.append(tmp_delta)
+        prev.append(tmp_prev)
+
+    res = [max(range(num_states), key=lambda s: delta[-1][s])]
+    for i in range(len(prev) -1, -1, -1): 
+        res.append(prev[i][res[-1]])
+    return list(reversed(res))
 
 
 def set_print_options():
