@@ -32,6 +32,29 @@
     Define joint entropy, conditional entropy and mutual information and show how they are related. Why is mutual information so important in Information Theory?
 
     \answer{
+        The joint entropy of 2 random variables is given by 
+
+        \[ 
+            H(X, Y) = \sum_x \sum_y p(x, y) \log_2 \frac{1}{p(x, y)}
+        \]
+
+        The conditional entropy is then given by 
+
+        \[ 
+            H(X | Y) = \sum_y p(y) H(X | Y = y) = \sum_y \sum_x p(y) p(x | y) \log_2 \frac{1}{p(x | y)}
+        \]
+
+        We further define mutual information with the following: 
+
+        \[ 
+            I(X; Y) =  H(X) + H(Y) - H(X, Y)
+        \]
+
+        We can further relate the conditional entropy to the mutual information with: 
+
+        \[ 
+            I(X; Y) = H(X) - H(X | Y) = H(Y) - H(Y | X)
+        \]
     }
 
     \item
@@ -41,12 +64,18 @@
         \item
         Which random variable has greater uncertainty? Calculate both entropies $H(X)$ and $H(Y)$.
 
+        \answer{
+            We note that $H(X) = \log_2 8 = 3$. We further note that $H(Y)$ is given by $H(Y) = \sum_{x \in \mathbb{N}} \frac{1}{2^k} \log_2 2^k = \sum_{x \in \mathbb{N}} \frac{k}{2^k}$. We further note that this would sum to 2, by computing the sum $S$ and subtracting $\frac{S}{2}$ from it. Thus, X is more uncertain.
+        }
+
         \item
         What is the joint entropy $H(X, Y)$ of these random variables, and what is their mutual information $I(X; Y)$?
+
+        \answer{ 
+            The joint entropy of the random variables, given that they are independent, is just the sum of their individual entropies, so 5 bits. Thus, the mutual information is also 0.
+        }
     \end{enumerate}
 
-    \answer{
-    }
 
     \item
     \qtype{U}
@@ -60,6 +89,7 @@
     There are three regions of interest with the noisy channel theorem: the first represents error-free communication rates, the second error-bounded communication rates and the third unachievable communication rates. Explain why the second region would ever be of interest.
 
     \answer{
+        Probably because we know that we can work with some errors within reason, where errors are not critical to performance. In this case, perhaps we would prioritise the rate over it, and this would inform us of the best possible rate we can transmit at, at some error rate we are able to tolerate. 
     }
 
     \item
@@ -67,6 +97,20 @@
     $Y$ and $Z$ are two continuous random variables. $Y$ has an exponential probability density distribution $p(x)$ over $x \in [0, \infty]$: $p(x) = e^{-x}$. $Z$ has a uniform probability density distribution: $p(x) = 1/\alpha$ for $x \in [0, \alpha]$, else $p(x) = 0$. Calculate the differential entropies $h(Y)$ and $h(Z)$ for these two continuous random variables, and find the value of $\alpha$ for which these differential entropies are the same. Sketch these distributions.
 
     \answer{
+        We assume a uniform continuous distribution for Z. 
+
+        Then, 
+
+        \begin{align*} 
+            h(Y) &= \int_0^{\infty} e^{-x} \log_2 e^x dx \\ 
+            &= \int_0^{\infty} \frac{1}{\ln 2} x e^{-x} dx\\ 
+            &= \frac{1}{\ln 2} ([x e^{-1}]_0^{\infty} + \int_0^{\infty} e^{-x} dx) \\ 
+            &= \frac{1}{\ln 2}
+        \end{align*}
+
+        We note that for $h(Z) = \log_2 \alpha$ So this is just the same when $\alpha = e$. 
+
+
     }
 
     \item
@@ -76,15 +120,36 @@
         \item
         Without any error-correcting coding scheme in place, state all the conditions that would maximise the channel capacity. Include conditions on the error probability $p$ and also on the probability distribution of the binary source input symbols.
 
+        \answer{ 
+            Channel capacity would be maximised if the error probability is 0, and the probability distribution of the binary source input symbols is uniform. 
+        }
+
         \item
         If a (7/4) Hamming code is used to deliver error correction for up to one flipped bit in any block of seven bits, provide an expression for the residual error probability $P_e$ that such a scheme would fail.
 
+        \answer{ 
+            We know that the code distance is 3, so the risidual error probability, if we define this to be the probability that we decode the codeword into the wrong word, is the probability that 3 or more bits flip.
+
+            So this will be given by 
+
+            \[ 
+                1 - \sum_{i=0}^1 \binom{7}{i} (1-p)^{7 - i} p^i
+            \]
+        }
+
         \item
         If repetition were used to try to achieve error correction by repeating every message an odd number of times $N = 2m + 1$, for some integer $m$ followed by majority voting, provide an expression for the residual error probability $P_e$ that the repetition scheme would fail.
+
+        \answer{ 
+            This would just be the probability that at least $m+1$ bits flip. 
+
+            So this would be given by
+            \[ 
+                1 - \sum_{i=0}^m \binom{2m+1}{i} (1-p)^{2m + 1 - i} p^i
+            \]
+        }
     \end{enumerate}
 
-    \answer{
-    }
 
     \item
     \qtype{U}
@@ -98,6 +163,26 @@
     Consider a noisy continuous communication channel of bandwidth $W = \SI{1}{\mega\hertz}$, which is perturbed by additive white Gaussian noise whose total spectral power is $N_0 W = 1$. Continuous signals are transmitted across such a channel, with average transmitted power $P = 1{,}000$. Give a numerical estimate for the channel capacity, in bits per second, of this noisy channel. Then, for a channel having the same bandwidth $W$ but whose signal-to-noise ratio $P/N_0 W$ is four times better, repeat your numerical estimate of capacity in bits per second.
 
     \answer{
+        We need to consider the Shannon-Hartley Theorem. This is given by 
+
+        \[ 
+            C = B \log_2(1 + \frac{S}{N})
+        \]
+
+        where C is the capacity of the channel, B is the bandwidth of the channel, S is the signal power and N is the Noise power. The power in general is proportional to the variance of the signal wave. 
+
+        As such, given our estimates, we would expect our capactiy to be given by 
+
+        \[ 
+            1000000 \times log_2 (1 + 1000) \approx 1 \times 10^7
+        \]
+
+        We note that if we quadruple the singla to nosie ratio, we get: 
+
+
+        \[ 
+            1000000 \times log_2 (1 + 4000) \approx 1.2 \times 10^7
+        \]
     }
 
     \item
@@ -107,8 +192,24 @@
         \item
         the signal to noise ratio?
 
+        \answer{ 
+            No. We note that we can give the equation as 
+
+            \[
+                C = B \log_2(1 + \frac{S}{N_0B})    
+            \]
+            
+            where $N_0$ is the power of the noise, B is the bandwidth and S is the signal power.
+
+            We note then if the singal to noise ratio increases, the capacity too increases though at a expodentially slower rate. 
+        }
+
         \item
         the bandwidth of the signal?
+
+        \answer{ 
+            Apparently our equation, for small signal to noise ratio, will be bounded above by  $\frac{S}{N_0} \log_2 e$, so this is a limit to the capacity of the channel. 
+        }
     \end{enumerate}
 
     \answer{
