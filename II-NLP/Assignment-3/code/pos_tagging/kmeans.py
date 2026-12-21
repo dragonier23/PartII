@@ -78,8 +78,10 @@ class KmeansPipeline:
         self.all_embeddings = np.concatenate(self.all_embeddings, axis=0)
 
     def embed_sentences(self, model_name: str, layer: str, batch_size: int) -> List[np.ndarray]: 
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+
         tokenizer = BertTokenizerFast.from_pretrained(model_name)
-        model = BertModel.from_pretrained(model_name).to("cpu")
+        model = BertModel.from_pretrained(model_name).to(device)
         model.eval()
 
         layer_no = model.config.num_hidden_layers
@@ -90,7 +92,7 @@ class KmeansPipeline:
 
         for start in tqdm(range(0, len(sentences), batch_size), "Embedding Sentences"):
             batch = sentences[start:start+batch_size]
-            encoded = tokenizer(batch, is_split_into_words=True, padding=True, return_tensors="pt").to("cpu")
+            encoded = tokenizer(batch, is_split_into_words=True, padding=True, return_tensors="pt").to(device)
             with torch.no_grad(): 
                 output = model(**encoded, output_hidden_states=True)
             hidden = output.hidden_states[layer_index].cpu()  #hidden basically specifies the tokens that we have 
