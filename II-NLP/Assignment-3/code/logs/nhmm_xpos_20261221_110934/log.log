@@ -1,0 +1,110 @@
+INFO    [main.py:55 | 2026-12-21_11:09:35] Logging setup complete. Logs will be saved to ./logs/nhmm_xpos_20261221_110934/log.log.
+INFO    [hmm_pipeline.py:283 | 2026-12-21_11:09:35] Using xpos as tag
+INFO    [preprocess_dataset.py:68 | 2026-12-21_11:09:36] | Number of sentences: 39832
+INFO    [hmm_pipeline.py:88 | 2026-12-21_11:09:43] Training HMM by stages
+INFO    [nhmm.py:141 | 2026-12-21_11:09:43] Training neural HMM
+INFO    [nhmm.py:163 | 2026-12-21_11:10:29] Epoch 1: mean loss 199.927
+INFO    [nhmm.py:163 | 2026-12-21_11:11:10] Epoch 2: mean loss 164.512
+INFO    [nhmm.py:163 | 2026-12-21_11:11:57] Epoch 3: mean loss 162.397
+INFO    [nhmm.py:163 | 2026-12-21_11:12:44] Epoch 4: mean loss 161.237
+INFO    [nhmm.py:163 | 2026-12-21_11:13:29] Epoch 5: mean loss 160.403
+INFO    [hmm_pipeline.py:137 | 2026-12-21_11:13:29] Saving HMM model to ./logs/nhmm_xpos_20261221_110934/checkpoints/checkpoint_0.pt
+INFO    [hmm_pipeline.py:218 | 2026-12-21_11:13:54] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_11:13:54] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_11:13:54] | Homogeneity score: 0.4932935781678392
+| Completeness score: 0.49126066171281774
+| V-measure: 0.4922750211482327
+| Variation of information: 4.42860786568959
+| Normalized VI: 0.5077249788517674
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_11:13:54] Saving results to ./logs/nhmm_xpos_20261221_110934/results/results_0.csv
+INFO    [nhmm.py:141 | 2026-12-21_11:13:54] Training neural HMM
+INFO    [nhmm.py:163 | 2026-12-21_11:14:37] Epoch 1: mean loss 159.766
+INFO    [nhmm.py:163 | 2026-12-21_11:15:23] Epoch 2: mean loss 159.279
+INFO    [nhmm.py:163 | 2026-12-21_11:16:09] Epoch 3: mean loss 158.939
+INFO    [nhmm.py:163 | 2026-12-21_11:16:56] Epoch 4: mean loss 158.679
+INFO    [nhmm.py:163 | 2026-12-21_11:17:41] Epoch 5: mean loss 158.303
+INFO    [hmm_pipeline.py:137 | 2026-12-21_11:17:41] Saving HMM model to ./logs/nhmm_xpos_20261221_110934/checkpoints/checkpoint_1.pt
+INFO    [hmm_pipeline.py:218 | 2026-12-21_11:17:56] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_11:17:56] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_11:17:56] | Homogeneity score: 0.5154977106288787
+| Completeness score: 0.502339786702385
+| V-measure: 0.5088337002357453
+| Variation of information: 4.33132198192973
+| Normalized VI: 0.49116629976425513
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_11:17:56] Saving results to ./logs/nhmm_xpos_20261221_110934/results/results_1.csv
+INFO    [nhmm.py:141 | 2026-12-21_11:17:56] Training neural HMM
+INFO    [nhmm.py:163 | 2026-12-21_11:18:42] Epoch 1: mean loss 157.969
+INFO    [nhmm.py:163 | 2026-12-21_11:19:16] Epoch 2: mean loss 157.699
+INFO    [nhmm.py:163 | 2026-12-21_11:20:01] Epoch 3: mean loss 157.499
+INFO    [nhmm.py:163 | 2026-12-21_11:20:47] Epoch 4: mean loss 157.301
+INFO    [nhmm.py:163 | 2026-12-21_11:21:32] Epoch 5: mean loss 157.118
+INFO    [hmm_pipeline.py:137 | 2026-12-21_11:21:32] Saving HMM model to ./logs/nhmm_xpos_20261221_110934/checkpoints/checkpoint_2.pt
+INFO    [hmm_pipeline.py:218 | 2026-12-21_11:21:53] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_11:21:53] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_11:21:53] | Homogeneity score: 0.5277025855940376
+| Completeness score: 0.506933342876676
+| V-measure: 0.5171095037367491
+| Variation of information: 4.289398497948695
+| Normalized VI: 0.48289049626325065
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_11:21:53] Saving results to ./logs/nhmm_xpos_20261221_110934/results/results_2.csv
+INFO    [nhmm.py:141 | 2026-12-21_11:21:53] Training neural HMM
+INFO    [nhmm.py:163 | 2026-12-21_11:22:39] Epoch 1: mean loss 156.913
+INFO    [nhmm.py:163 | 2026-12-21_11:23:25] Epoch 2: mean loss 156.600
+INFO    [nhmm.py:163 | 2026-12-21_11:24:11] Epoch 3: mean loss 156.207
+INFO    [nhmm.py:163 | 2026-12-21_11:24:55] Epoch 4: mean loss 155.820
+INFO    [nhmm.py:163 | 2026-12-21_11:25:40] Epoch 5: mean loss 155.419
+INFO    [hmm_pipeline.py:137 | 2026-12-21_11:25:40] Saving HMM model to ./logs/nhmm_xpos_20261221_110934/checkpoints/checkpoint_3.pt
+INFO    [hmm_pipeline.py:218 | 2026-12-21_11:26:00] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_11:26:00] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_11:26:00] | Homogeneity score: 0.549466930695765
+| Completeness score: 0.5249313631515894
+| V-measure: 0.5369189928699328
+| Variation of information: 4.125065004577322
+| Normalized VI: 0.4630810071300672
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_11:26:00] Saving results to ./logs/nhmm_xpos_20261221_110934/results/results_3.csv
+INFO    [nhmm.py:141 | 2026-12-21_11:26:00] Training neural HMM
+INFO    [nhmm.py:163 | 2026-12-21_11:26:46] Epoch 1: mean loss 155.063
+INFO    [nhmm.py:163 | 2026-12-21_11:27:32] Epoch 2: mean loss 154.744
+INFO    [nhmm.py:163 | 2026-12-21_11:28:16] Epoch 3: mean loss 154.466
+INFO    [nhmm.py:163 | 2026-12-21_11:29:02] Epoch 4: mean loss 154.250
+INFO    [nhmm.py:163 | 2026-12-21_11:29:46] Epoch 5: mean loss 154.102
+INFO    [hmm_pipeline.py:137 | 2026-12-21_11:29:46] Saving HMM model to ./logs/nhmm_xpos_20261221_110934/checkpoints/checkpoint_4.pt
+INFO    [hmm_pipeline.py:218 | 2026-12-21_11:30:04] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_11:30:04] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_11:30:04] | Homogeneity score: 0.5617309433658958
+| Completeness score: 0.5373148931347237
+| V-measure: 0.5492517086751071
+| Variation of information: 4.0126571574770855
+| Normalized VI: 0.4507482913248929
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_11:30:04] Saving results to ./logs/nhmm_xpos_20261221_110934/results/results_4.csv
+INFO    [nhmm.py:141 | 2026-12-21_11:30:04] Training neural HMM
+INFO    [nhmm.py:163 | 2026-12-21_11:30:47] Epoch 1: mean loss 153.988
+INFO    [nhmm.py:163 | 2026-12-21_11:31:32] Epoch 2: mean loss 153.888
+INFO    [nhmm.py:163 | 2026-12-21_11:32:16] Epoch 3: mean loss 153.808
+INFO    [nhmm.py:163 | 2026-12-21_11:33:02] Epoch 4: mean loss 153.745
+INFO    [nhmm.py:163 | 2026-12-21_11:33:47] Epoch 5: mean loss 153.690
+INFO    [hmm_pipeline.py:137 | 2026-12-21_11:33:47] Saving HMM model to ./logs/nhmm_xpos_20261221_110934/checkpoints/checkpoint_5.pt
+INFO    [hmm_pipeline.py:218 | 2026-12-21_11:34:13] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_11:34:13] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_11:34:13] | Homogeneity score: 0.5626135251178037
+| Completeness score: 0.540080191231999
+| V-measure: 0.5511166260041359
+| Variation of information: 3.988790346177889
+| Normalized VI: 0.44888337399586375
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_11:34:13] Saving results to ./logs/nhmm_xpos_20261221_110934/results/results_5.csv
+INFO    [hmm_pipeline.py:151 | 2026-12-21_11:34:13] HMM training done
+INFO    [hmm_pipeline.py:218 | 2026-12-21_11:43:23] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_11:43:24] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_11:43:26] | Homogeneity score: 0.5611549496124681
+| Completeness score: 0.5353008070781508
+| V-measure: 0.5479230613556106
+| Variation of information: 4.019557839750154
+| Normalized VI: 0.45207693864438936
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_11:43:26] Saving results to ./logs/nhmm_xpos_20261221_110934/results/final_results.csv

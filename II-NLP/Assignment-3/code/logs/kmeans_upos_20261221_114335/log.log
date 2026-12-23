@@ -1,0 +1,16 @@
+INFO    [main.py:55 | 2026-12-21_11:43:35] Logging setup complete. Logs will be saved to ./logs/kmeans_upos_20261221_114335/log.log.
+WARNING [kmeans.py:118 | 2026-12-21_11:43:35] Using upos as tag
+INFO    [preprocess_dataset.py:68 | 2026-12-21_11:43:37] | Number of sentences: 39832
+INFO    [kmeans.py:59 | 2026-12-21_11:43:43] Word embedding path is not provided. Generating word embeddings...
+INFO    [kmeans.py:69 | 2026-12-21_11:45:58] Word embeddings saved to ./logs/kmeans_upos_20261221_114335/word_embedding.pkl
+INFO    [kmeans.py:170 | 2026-12-21_11:46:13] Running K-means...
+INFO    [kmeans.py:189 | 2026-12-21_11:47:53] Saving K-means centroid to ./logs/kmeans_upos_20261221_114335/checkpoints/checkpoint.npy
+INFO    [kmeans.py:240 | 2026-12-21_11:52:43] Computing whole-dataset V-measure
+INFO    [kmeans.py:244 | 2026-12-21_11:52:44] Computing whole-dataset VI
+INFO    [kmeans.py:249 | 2026-12-21_11:52:45] | Homogeneity score: 0.38845346786143525
+| Completeness score: 0.35734479017778153
+| V-measure: 0.37225032767367217
+| Variation of information: 4.630215337854075
+| Normalized VI: 0.6277496723263282
+
+INFO    [kmeans.py:258 | 2026-12-21_11:52:45] Saving results to ./logs/kmeans_upos_20261221_114335/results/results.csv

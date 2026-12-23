@@ -1,0 +1,80 @@
+INFO    [main.py:55 | 2026-12-21_08:51:08] Logging setup complete. Logs will be saved to ./logs/hmm-EM_xpos_20261221_085108/log.log.
+INFO    [hmm_pipeline.py:283 | 2026-12-21_08:51:08] Using xpos as tag
+INFO    [preprocess_dataset.py:68 | 2026-12-21_08:51:10] | Number of sentences: 39832
+INFO    [hmm_pipeline.py:88 | 2026-12-21_08:51:17] Training HMM by stages
+INFO    [hmm.py:267 | 2026-12-21_08:51:17] Running EM log
+INFO    [hmm_pipeline.py:137 | 2026-12-21_09:09:20] Saving HMM model to ./logs/hmm-EM_xpos_20261221_085108/checkpoints/checkpoint_0.pt
+INFO    [hmm_pipeline.py:218 | 2026-12-21_09:09:34] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_09:09:34] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_09:09:34] | Homogeneity score: 0.16917081004497322
+| Completeness score: 0.14992383745099966
+| V-measure: 0.15896685968044383
+| Variation of information: 7.790637153676836
+| Normalized VI: 0.8410331403195559
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_09:09:34] Saving results to ./logs/hmm-EM_xpos_20261221_085108/results/results_0.csv
+INFO    [hmm.py:267 | 2026-12-21_09:09:34] Running EM log
+INFO    [hmm_pipeline.py:137 | 2026-12-21_09:27:36] Saving HMM model to ./logs/hmm-EM_xpos_20261221_085108/checkpoints/checkpoint_1.pt
+INFO    [hmm_pipeline.py:218 | 2026-12-21_09:27:51] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_09:27:51] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_09:27:51] | Homogeneity score: 0.2085310927066197
+| Completeness score: 0.1812304732212107
+| V-measure: 0.19392465505208167
+| Variation of information: 7.544916952022904
+| Normalized VI: 0.8060753449479183
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_09:27:51] Saving results to ./logs/hmm-EM_xpos_20261221_085108/results/results_1.csv
+INFO    [hmm.py:267 | 2026-12-21_09:27:51] Running EM log
+INFO    [hmm_pipeline.py:137 | 2026-12-21_09:46:18] Saving HMM model to ./logs/hmm-EM_xpos_20261221_085108/checkpoints/checkpoint_2.pt
+INFO    [hmm_pipeline.py:218 | 2026-12-21_09:46:33] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_09:46:33] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_09:46:33] | Homogeneity score: 0.26284653033112326
+| Completeness score: 0.23560504357319634
+| V-measure: 0.2484813830424986
+| Variation of information: 6.9197303510268435
+| Normalized VI: 0.7515186169575016
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_09:46:33] Saving results to ./logs/hmm-EM_xpos_20261221_085108/results/results_2.csv
+INFO    [hmm.py:267 | 2026-12-21_09:46:33] Running EM log
+INFO    [hmm_pipeline.py:137 | 2026-12-21_10:04:52] Saving HMM model to ./logs/hmm-EM_xpos_20261221_085108/checkpoints/checkpoint_3.pt
+INFO    [hmm_pipeline.py:218 | 2026-12-21_10:05:06] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_10:05:06] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_10:05:06] | Homogeneity score: 0.36484189614295864
+| Completeness score: 0.32075670609364487
+| V-measure: 0.34138192367956144
+| Variation of information: 6.126872794231314
+| Normalized VI: 0.6586180763204392
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_10:05:06] Saving results to ./logs/hmm-EM_xpos_20261221_085108/results/results_3.csv
+INFO    [hmm.py:267 | 2026-12-21_10:05:06] Running EM log
+INFO    [hmm_pipeline.py:137 | 2026-12-21_10:22:54] Saving HMM model to ./logs/hmm-EM_xpos_20261221_085108/checkpoints/checkpoint_4.pt
+INFO    [hmm_pipeline.py:218 | 2026-12-21_10:23:08] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_10:23:08] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_10:23:08] | Homogeneity score: 0.434144599672967
+| Completeness score: 0.3683055610941288
+| V-measure: 0.3985241157548899
+| Variation of information: 5.703468539566798
+| Normalized VI: 0.6014758842451101
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_10:23:08] Saving results to ./logs/hmm-EM_xpos_20261221_085108/results/results_4.csv
+INFO    [hmm.py:267 | 2026-12-21_10:23:08] Running EM log
+INFO    [hmm_pipeline.py:137 | 2026-12-21_10:41:12] Saving HMM model to ./logs/hmm-EM_xpos_20261221_085108/checkpoints/checkpoint_5.pt
+INFO    [hmm_pipeline.py:218 | 2026-12-21_10:41:27] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_10:41:27] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_10:41:27] | Homogeneity score: 0.4643754288769631
+| Completeness score: 0.38784588447109847
+| V-measure: 0.4226744769662269
+| Variation of information: 5.521092211307514
+| Normalized VI: 0.5773255230337738
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_10:41:27] Saving results to ./logs/hmm-EM_xpos_20261221_085108/results/results_5.csv
+INFO    [hmm_pipeline.py:151 | 2026-12-21_10:41:27] HMM training done
+INFO    [hmm_pipeline.py:218 | 2026-12-21_10:46:27] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_10:46:28] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_10:46:29] | Homogeneity score: 0.46450708137919744
+| Completeness score: 0.38710683644995575
+| V-measure: 0.42228963857158724
+| Variation of information: 5.516895798348318
+| Normalized VI: 0.5777103614284125
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_10:46:29] Saving results to ./logs/hmm-EM_xpos_20261221_085108/results/final_results.csv

@@ -1,0 +1,16 @@
+INFO    [main.py:55 | 2026-12-21_11:03:50] Logging setup complete. Logs will be saved to ./logs/hmm-mle_xpos_20261221_110349/log.log.
+INFO    [hmm_pipeline.py:283 | 2026-12-21_11:03:50] Using xpos as tag
+INFO    [preprocess_dataset.py:68 | 2026-12-21_11:03:51] | Number of sentences: 39832
+INFO    [hmm_pipeline.py:32 | 2026-12-21_11:03:57] Training HMM
+INFO    [hmm.py:216 | 2026-12-21_11:03:57] Running log-scale MLE
+INFO    [hmm_pipeline.py:67 | 2026-12-21_11:04:27] Saving HMM model to ./logs/hmm-mle_xpos_20261221_110349/checkpoints/checkpoint.pt
+INFO    [hmm_pipeline.py:70 | 2026-12-21_11:04:27] HMM training done
+INFO    [hmm_pipeline.py:218 | 2026-12-21_11:09:22] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_11:09:24] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_11:09:25] | Homogeneity score: 0.9492911070225738
+| Completeness score: 0.9475507699820731
+| V-measure: 0.9484201401297624
+| Variation of information: 0.44820997052050693
+| Normalized VI: 0.051579859870238755
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_11:09:25] Saving results to ./logs/hmm-mle_xpos_20261221_110349/results/final_results.csv

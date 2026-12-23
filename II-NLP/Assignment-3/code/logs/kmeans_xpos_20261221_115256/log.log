@@ -1,0 +1,16 @@
+INFO    [main.py:55 | 2026-12-21_11:52:56] Logging setup complete. Logs will be saved to ./logs/kmeans_xpos_20261221_115256/log.log.
+WARNING [kmeans.py:118 | 2026-12-21_11:52:56] Using xpos as tag
+INFO    [preprocess_dataset.py:68 | 2026-12-21_11:52:57] | Number of sentences: 39832
+INFO    [kmeans.py:72 | 2026-12-21_11:53:04] Loading word embeddings from logs/kmeans_upos_20261221_114335/word_embedding.pkl...
+INFO    [kmeans.py:75 | 2026-12-21_11:53:13] Embeddings loaded.
+INFO    [kmeans.py:170 | 2026-12-21_11:53:28] Running K-means...
+INFO    [kmeans.py:189 | 2026-12-21_11:55:49] Saving K-means centroid to ./logs/kmeans_xpos_20261221_115256/checkpoints/checkpoint.npy
+INFO    [kmeans.py:240 | 2026-12-21_12:00:33] Computing whole-dataset V-measure
+INFO    [kmeans.py:244 | 2026-12-21_12:00:34] Computing whole-dataset VI
+INFO    [kmeans.py:249 | 2026-12-21_12:00:36] | Homogeneity score: 0.585101015932169
+| Completeness score: 0.483996313128027
+| V-measure: 0.5297679206954372
+| Variation of information: 4.50879157267668
+| Normalized VI: 0.47023207930456157
+
+INFO    [kmeans.py:258 | 2026-12-21_12:00:36] Saving results to ./logs/kmeans_xpos_20261221_115256/results/results.csv

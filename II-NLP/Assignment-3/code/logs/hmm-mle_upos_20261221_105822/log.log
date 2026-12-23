@@ -1,0 +1,16 @@
+INFO    [main.py:55 | 2026-12-21_10:58:22] Logging setup complete. Logs will be saved to ./logs/hmm-mle_upos_20261221_105822/log.log.
+INFO    [hmm_pipeline.py:283 | 2026-12-21_10:58:22] Using upos as tag
+INFO    [preprocess_dataset.py:68 | 2026-12-21_10:58:24] | Number of sentences: 39832
+INFO    [hmm_pipeline.py:32 | 2026-12-21_10:58:29] Training HMM
+INFO    [hmm.py:216 | 2026-12-21_10:58:29] Running log-scale MLE
+INFO    [hmm_pipeline.py:67 | 2026-12-21_10:58:59] Saving HMM model to ./logs/hmm-mle_upos_20261221_105822/checkpoints/checkpoint.pt
+INFO    [hmm_pipeline.py:70 | 2026-12-21_10:58:59] HMM training done
+INFO    [hmm_pipeline.py:218 | 2026-12-21_11:03:38] Computing whole-dataset V-measure
+INFO    [hmm_pipeline.py:222 | 2026-12-21_11:03:39] Computing whole-dataset VI
+INFO    [hmm_pipeline.py:227 | 2026-12-21_11:03:40] | Homogeneity score: 0.9224970294144421
+| Completeness score: 0.9209958896710262
+| V-measure: 0.9217458483604221
+| Variation of information: 0.5535692454803476
+| Normalized VI: 0.07825415163957834
+
+INFO    [hmm_pipeline.py:236 | 2026-12-21_11:03:40] Saving results to ./logs/hmm-mle_upos_20261221_105822/results/final_results.csv
